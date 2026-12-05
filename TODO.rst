@@ -74,9 +74,15 @@ Medium Priority
 CI and Release
 ----------------------------------------------------------------------
 
-- GitHub Actions: ``fmt``, ``clippy``, ``test`` on Ubuntu 24.04
+CI and package workflows built 2026-12-05. Remaining:
+
+- First release: tag ``v0.1.0``, review the draft release, publish
+- Windows: verify on a real machine (notifications, keyring, installer,
+  start at sign-in); notification-area icon; code signing
+- macOS: verify on a real Mac; menu-bar icon; Developer ID signing and
+  notarization (needs an Apple Developer account); Intel build
+- Flatpak (Flathub) and an AUR package
 - Secret-scanning step (gitleaks) on every push and PR
-- Release builds: ``.deb`` via ``cargo-deb``, then Flatpak
 
 .. _pushcenter-todo-medium-docs:
 

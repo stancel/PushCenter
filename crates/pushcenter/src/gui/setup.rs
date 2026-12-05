@@ -45,7 +45,18 @@ enum Pending {
 }
 
 pub fn default_device_name() -> String {
-    let host = std::fs::read_to_string("/proc/sys/kernel/hostname").unwrap_or_default();
+    let host = std::fs::read_to_string("/proc/sys/kernel/hostname")
+        .ok()
+        .or_else(|| std::env::var("COMPUTERNAME").ok()) // Windows
+        .or_else(|| {
+            // macOS
+            std::process::Command::new("scutil")
+                .args(["--get", "LocalHostName"])
+                .output()
+                .ok()
+                .and_then(|o| String::from_utf8(o.stdout).ok())
+        })
+        .unwrap_or_default();
     let host: String = host
         .trim()
         .chars()

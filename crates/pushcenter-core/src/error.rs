@@ -45,7 +45,7 @@ pub enum Error {
     Store(#[from] rusqlite::Error),
 
     #[error("keyring error: {0}")]
-    Keyring(#[from] oo7::Error),
+    Keyring(String),
 
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
@@ -55,6 +55,20 @@ impl From<reqwest::Error> for Error {
     fn from(e: reqwest::Error) -> Self {
         // The URL can contain `secret=...`; never let it reach a log line.
         Error::Http(e.without_url())
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl From<oo7::Error> for Error {
+    fn from(e: oo7::Error) -> Self {
+        Error::Keyring(e.to_string())
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+impl From<keyring::Error> for Error {
+    fn from(e: keyring::Error) -> Self {
+        Error::Keyring(e.to_string())
     }
 }
 

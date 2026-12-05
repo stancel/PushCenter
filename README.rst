@@ -4,6 +4,14 @@
 PushCenter – Desktop Push Notifications
 ######################################################################
 
+.. image:: images/PushCenter-icon.svg
+   :width: 128
+   :alt: PushCenter icon
+
+.. image:: https://github.com/stancel/PushCenter/actions/workflows/ci.yml/badge.svg
+   :target: https://github.com/stancel/PushCenter/actions/workflows/ci.yml
+   :alt: CI status
+
 Read, search and dismiss your push notifications on the Linux desktop,
 without reaching for your phone.
 
@@ -117,13 +125,48 @@ Key Scripts
    * - ``crates/pushcenter/data/``
      - Launcher entry, app icon and stylesheet (embedded in the binary)
 
-.. _pushcenter-deployment:
+.. _pushcenter-install:
 
-Deployment
+Install
 ======================================================================
 
-Build from source with a current stable Rust toolchain and the GTK
-development packages:
+Download a package from the `Releases page
+<https://github.com/stancel/PushCenter/releases>`_:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Package
+     - Install
+   * - ``pushcenter_<version>-1_amd64.deb``
+     - Ubuntu 24.04 or newer, Debian 13 or newer:
+       ``sudo apt install ./pushcenter_*_amd64.deb``
+   * - ``pushcenter-<version>-1.x86_64.rpm``
+     - Fedora 42 or newer: ``sudo dnf install ./pushcenter-*.rpm``
+   * - ``PushCenter-<version>-windows-x64-setup.exe``
+     - Windows 10/11. **Experimental and untested**; unsigned, so
+       SmartScreen will warn. Portable ``.zip`` also provided.
+   * - ``PushCenter-<version>-macos-arm64.dmg``
+     - macOS 13 or newer on Apple silicon. **Experimental and
+       untested**; not notarized, so open it the first time with
+       right-click > Open.
+
+Older Linux releases (Ubuntu 22.04, Debian 12) ship GTK and libadwaita
+versions that are too old; build from source there only if you can
+install GTK 4.14 and libadwaita 1.5 or newer.
+
+The Windows and macOS builds have no panel/menu-bar icon yet and store
+the sign-in in Windows Credential Manager / the macOS Keychain. Reports
+from people who try them are very welcome.
+
+.. _pushcenter-deployment:
+
+Build from Source
+======================================================================
+
+Build with a current stable Rust toolchain and the GTK development
+packages:
 
 .. code-block:: bash
 
@@ -131,8 +174,8 @@ development packages:
    cargo install --path crates/pushcenter
    pushcenter            # opens the window; sign in from there
 
-On first start PushCenter installs its launcher entry and icon into
-``~/.local/share`` (GNOME only shows an app's notifications when its
+When run from a source build, PushCenter installs its launcher entry and
+icon into ``~/.local/share`` on first start (GNOME only shows an app's notifications when its
 launcher entry exists). Turn on *Start at Login* in the main menu to have
 it start hidden each time you log in.
 
@@ -141,7 +184,7 @@ device, not both: Pushover allows one live connection per device and
 closes the older one. The systemd unit in ``packaging/systemd/`` is only
 for the headless listener.
 
-Packaged builds (``.deb``, Flatpak) are planned.
+To build the packages yourself, see :ref:`pushcenter-packaging` below.
 
 .. _pushcenter-key-commands:
 
@@ -173,6 +216,34 @@ Development:
    systemctl --user status pushcenter.service
    journalctl --user -u pushcenter.service -f
 
+.. _pushcenter-packaging:
+
+Packaging and Releases
+======================================================================
+
+GitHub Actions (``.github/workflows/``):
+
+- **CI** (every push and pull request): ``cargo fmt``, ``clippy``,
+  tests, and ``rstcheck`` on the docs.
+- **Packages** (tag ``vX.Y.Z``, or *Run workflow* in the Actions tab):
+  builds the ``.deb`` on Ubuntu 24.04 and the ``.rpm`` in a Fedora 42
+  container, installs each and runs it; builds the Windows installer
+  (MSYS2 + Inno Setup) and the macOS ``.dmg`` as experimental jobs that
+  never block a release. A tag creates a **draft** release with all
+  packages and ``SHA256SUMS`` for review before publishing.
+
+To release: set ``version`` in the top-level ``Cargo.toml``, update
+``CHANGELOG.rst`` and the release entry in
+``crates/pushcenter/data/io.github.stancel.PushCenter.metainfo.xml``,
+commit, then ``git tag vX.Y.Z && git push origin vX.Y.Z``.
+
+Local package builds use the same scripts as CI:
+
+.. code-block:: bash
+
+   packaging/scripts/build-deb.sh   # Ubuntu 24.04+, needs cargo-deb
+   packaging/scripts/build-rpm.sh   # Fedora 42+, needs cargo-generate-rpm
+
 .. _pushcenter-file-structure:
 
 File Structure
@@ -193,12 +264,17 @@ File Structure
    │   │   ├── src/            #   icons, engine
    │   │   └── tests/          # api.rs, engine.rs (mock), live.rs (ignored)
    │   └── pushcenter/         # binary
-   │       ├── data/           # .desktop, icon SVG, style.css
+   │       ├── data/           # .desktop, metainfo, icon SVG, style.css
    │       └── src/
    │           ├── main.rs     # CLI and entry point
    │           └── gui/        # mod (app), window, setup, tray, markup,
    │                           #   install, config, demo
+   ├── images/                 # icon (SVG, 1024 px PNG) and logo
+   ├── .github/workflows/      # ci.yml, packages.yml
    ├── packaging/
+   │   ├── scripts/            # render-icons, build-deb, build-rpm, make-ico
+   │   ├── windows/            # bundle.sh, pushcenter.iss (Inno Setup)
+   │   ├── macos/              # bundle.sh (.app + .dmg)
    │   └── systemd/pushcenter.service
    ├── docs/
    │   ├── architecture.rst

@@ -9,12 +9,24 @@
 //! with a red dot when something is unread). Menu actions are sent to the
 //! GTK main loop as [`TrayCmd`]s.
 
+#[cfg(target_os = "linux")]
 use gtk::cairo;
+#[cfg(target_os = "linux")]
 use ksni::menu::{CheckmarkItem, StandardItem};
+#[cfg(target_os = "linux")]
 use ksni::{Icon, MenuItem, ToolTip};
+#[cfg(target_os = "linux")]
 use std::f64::consts::PI;
 
+/// Handle to the running panel icon. Only Linux has one so far; macOS
+/// (menu bar) and Windows (notification area) are on the TODO list.
+#[cfg(target_os = "linux")]
+pub type Handle = ksni::Handle<PcTray>;
+#[cfg(not(target_os = "linux"))]
+pub type Handle = ();
+
 #[derive(Debug, Clone)]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub enum TrayCmd {
     ToggleWindow,
     ShowWindow,
@@ -43,6 +55,7 @@ impl Conn {
     }
 }
 
+#[cfg(target_os = "linux")]
 pub struct PcTray {
     pub unread: u64,
     pub dnd: bool,
@@ -52,6 +65,7 @@ pub struct PcTray {
     tx: async_channel::Sender<TrayCmd>,
 }
 
+#[cfg(target_os = "linux")]
 impl PcTray {
     pub fn new(tx: async_channel::Sender<TrayCmd>, dnd: bool) -> Self {
         Self {
@@ -68,11 +82,13 @@ impl PcTray {
     }
 }
 
+#[cfg(target_os = "linux")]
 /// dbusmenu treats `_` as a mnemonic marker; show it literally.
 fn menu_label(s: &str) -> String {
     s.replace('_', "__")
 }
 
+#[cfg(target_os = "linux")]
 impl ksni::Tray for PcTray {
     fn id(&self) -> String {
         "pushcenter".into()
@@ -191,6 +207,7 @@ impl ksni::Tray for PcTray {
     }
 }
 
+#[cfg(target_os = "linux")]
 /// Draw the panel icon: a bell (light, for GNOME's dark top bar), dimmed
 /// when `dim`, with a red dot when `badge`. Returns ARGB32 in network byte
 /// order, not premultiplied, as StatusNotifierItem expects.
@@ -256,6 +273,7 @@ pub fn render_icon(size: i32, badge: bool, dim: bool) -> Option<Icon> {
     })
 }
 
+#[cfg(target_os = "linux")]
 #[cfg(test)]
 mod tests {
     use super::*;

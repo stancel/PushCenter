@@ -1,6 +1,6 @@
 [package]
 name = "pushcenter"
-description = "PushCenter – Desktop Push Notifications. An unofficial Pushover Open Client for the Linux desktop."
+description = "Desktop push notifications (unofficial Pushover Open Client)"
 readme = "../../README.rst"
 keywords = ["notifications", "desktop", "linux", "gtk", "push"]
 categories = ["command-line-utilities"]
@@ -17,7 +17,6 @@ clap = { version = "4.6.10", features = ["derive", "env"] }
 dirs = "7.0.0"
 gtk = { version = "0.11.5", package = "gtk4", features = ["v4_14"] }
 jiff = "1.1.0"
-ksni = { version = "0.3.8", features = ["ayatana"] }
 pushcenter-core = { path = "../pushcenter-core" }
 rpassword = "7.5.5"
 serde = { version = "1.0.229", features = ["derive"] }
@@ -26,3 +25,71 @@ tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal"]
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 url = "2.5.9"
+
+# Panel icon via StatusNotifierItem: a Linux desktop protocol.
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3.8", features = ["ayatana"] }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_System_Console"] }
+
+# ---------------------------------------------------------------- packaging
+# Icons under data/generated/ come from packaging/scripts/render-icons.sh;
+# run it before `cargo deb` / `cargo generate-rpm`.
+
+[package.metadata.deb]
+name = "pushcenter"
+maintainer = "Brad Stancel <1058532+stancel@users.noreply.github.com>"
+copyright = "2026, Brad Stancel"
+license-file = ["../../LICENSE", "0"]
+section = "net"
+priority = "optional"
+depends = "$auto"
+recommends = "gnome-keyring"
+suggests = "gnome-shell-extension-appindicator"
+extended-description = """\
+Read, search and dismiss your Pushover messages on the Linux desktop \
+without reaching for your phone: real-time native notifications, a \
+searchable history window, a panel icon with unread count, and \
+acknowledgement of emergency alerts. PushCenter is an unofficial Pushover \
+Open Client, not released or supported by Pushover; a Pushover account and \
+Pushover for Desktop licence are required."""
+assets = [
+    ["target/release/pushcenter", "usr/bin/", "755"],
+    ["data/io.github.stancel.PushCenter.desktop", "usr/share/applications/", "644"],
+    ["data/io.github.stancel.PushCenter.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["data/io.github.stancel.PushCenter.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["data/generated/hicolor/16x16/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/16x16/apps/", "644"],
+    ["data/generated/hicolor/24x24/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/24x24/apps/", "644"],
+    ["data/generated/hicolor/32x32/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/32x32/apps/", "644"],
+    ["data/generated/hicolor/48x48/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/48x48/apps/", "644"],
+    ["data/generated/hicolor/64x64/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/64x64/apps/", "644"],
+    ["data/generated/hicolor/128x128/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/128x128/apps/", "644"],
+    ["data/generated/hicolor/256x256/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+    ["data/generated/hicolor/512x512/apps/io.github.stancel.PushCenter.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
+    ["../../README.rst", "usr/share/doc/pushcenter/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "pushcenter"
+summary = "Desktop push notifications (unofficial Pushover Open Client)"
+url = "https://github.com/stancel/PushCenter"
+assets = [
+    { source = "target/release/pushcenter", dest = "/usr/bin/pushcenter", mode = "755" },
+    { source = "data/io.github.stancel.PushCenter.desktop", dest = "/usr/share/applications/io.github.stancel.PushCenter.desktop", mode = "644" },
+    { source = "data/io.github.stancel.PushCenter.metainfo.xml", dest = "/usr/share/metainfo/io.github.stancel.PushCenter.metainfo.xml", mode = "644" },
+    { source = "data/io.github.stancel.PushCenter.svg", dest = "/usr/share/icons/hicolor/scalable/apps/io.github.stancel.PushCenter.svg", mode = "644" },
+    { source = "data/generated/hicolor/16x16/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/16x16/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/24x24/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/24x24/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/32x32/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/32x32/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/48x48/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/48x48/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/64x64/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/64x64/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/128x128/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/128x128/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/256x256/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/256x256/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "data/generated/hicolor/512x512/apps/io.github.stancel.PushCenter.png", dest = "/usr/share/icons/hicolor/512x512/apps/io.github.stancel.PushCenter.png", mode = "644" },
+    { source = "../../README.rst", dest = "/usr/share/doc/pushcenter/README.rst", mode = "644", doc = true },
+    { source = "../../LICENSE", dest = "/usr/share/licenses/pushcenter/LICENSE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.recommends]
+gnome-keyring = "*"

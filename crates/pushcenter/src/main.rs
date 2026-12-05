@@ -19,6 +19,10 @@
 //! Entry point. With no subcommand it starts the desktop app (`gui`);
 //! subcommands are a command-line client on the same `pushcenter-core`.
 
+// Release builds on Windows are GUI programs (no console window when
+// started from the Start menu); see `attach_parent_console` for the CLI.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod gui;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -118,6 +122,12 @@ enum Command {
 }
 
 fn main() -> ExitCode {
+    // Both must run before any other thread exists.
+    #[cfg(windows)]
+    attach_parent_console();
+    #[cfg(any(windows, target_os = "macos"))]
+    bundle_env();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -158,6 +168,65 @@ fn main() -> ExitCode {
         Err(e) => {
             eprintln!("pushcenter: {e:#}");
             ExitCode::FAILURE
+        }
+    }
+}
+
+/// A GUI-subsystem program has no console; when started from one (to use
+/// a subcommand), borrow the parent's so output shows up there.
+#[cfg(windows)]
+fn attach_parent_console() {
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: plain Win32 call with a constant argument; failure (no
+    // parent console) is harmless and ignored.
+    unsafe {
+        AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+}
+
+/// Self-contained Windows and macOS builds carry GTK's data files (icons,
+/// settings schemas, image loaders) inside the app:
+///
+/// - Windows: `<install dir>\bin\pushcenter.exe` with `share\` and `lib\`
+///   beside `bin\`;
+/// - macOS: `PushCenter.app/Contents/MacOS/pushcenter` with `share/` and
+///   `lib/` under `Contents/Resources/`.
+///
+/// Point GTK at them. The image-loader list must name loaders by absolute
+/// path, so the bundle ships it as a template with `@RESOURCES@` in place
+/// of the install location, filled in here.
+#[cfg(any(windows, target_os = "macos"))]
+fn bundle_env() {
+    let Some(resources) = std::env::current_exe().ok().and_then(|exe| {
+        let dir = exe.parent()?.parent()?;
+        Some(if cfg!(target_os = "macos") {
+            dir.join("Resources")
+        } else {
+            dir.to_path_buf()
+        })
+    }) else {
+        return;
+    };
+    let share = resources.join("share");
+    if !share.join("glib-2.0").is_dir() {
+        return; // not a bundle (e.g. `cargo run`): use the system GTK
+    }
+    let template = resources.join("lib/gdk-pixbuf-2.0/2.10.0/loaders.cache.in");
+    let loaders = std::fs::read_to_string(&template).ok().and_then(|t| {
+        let root = resources.to_string_lossy().replace('\\', "/");
+        let out = std::env::temp_dir().join("pushcenter-pixbuf-loaders.cache");
+        std::fs::write(&out, t.replace("@RESOURCES@", &root)).ok()?;
+        Some(out)
+    });
+    // SAFETY: called first thing in `main`, before any other thread exists.
+    unsafe {
+        std::env::set_var("XDG_DATA_DIRS", &share);
+        std::env::set_var(
+            "GSETTINGS_SCHEMA_DIR",
+            share.join("glib-2.0").join("schemas"),
+        );
+        if let Some(cache) = loaders {
+            std::env::set_var("GDK_PIXBUF_MODULE_FILE", cache);
         }
     }
 }

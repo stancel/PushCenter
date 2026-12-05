@@ -40,3 +40,8 @@ venv/
 
 # Local cargo config (machine-specific build dir)
 /.cargo/config.toml
+
+# Icons rendered at build time by packaging/scripts/render-icons.sh
+/crates/pushcenter/data/generated/
+# Packaging output
+/dist/

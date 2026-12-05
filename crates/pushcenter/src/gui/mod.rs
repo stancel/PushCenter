@@ -34,7 +34,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use tokio::runtime::Runtime;
-use tray::{Conn, PcTray, TrayCmd};
+use tray::{Conn, TrayCmd};
 use url::Url;
 use window::MainWindow;
 
@@ -110,7 +110,7 @@ pub struct Ui {
     engine: RefCell<Option<Arc<Engine>>>,
     engine_task: RefCell<Option<tokio::task::AbortHandle>>,
     conn: Cell<Conn>,
-    tray: RefCell<Option<ksni::Handle<PcTray>>>,
+    tray: RefCell<Option<tray::Handle>>,
     alerts_open: RefCell<HashSet<String>>,
     hold: RefCell<Option<gio::ApplicationHoldGuard>>,
 }
@@ -167,7 +167,9 @@ impl Ui {
     fn startup(self: &Rc<Self>) {
         load_css();
         install::register_icon_with_gtk();
-        if !self.demo {
+        // Linux desktops find apps (and allow their notifications) through
+        // XDG launcher entries; packaged installs already ship one.
+        if cfg!(target_os = "linux") && !self.demo {
             install::ensure_desktop_integration();
         }
         gtk::Window::set_default_icon_name(APP_ID);
@@ -385,70 +387,77 @@ impl Ui {
     }
 
     fn update_tray(&self) {
-        let Some(handle) = self.tray.borrow().clone() else {
-            return;
-        };
-        let (unread, recent) = {
-            let store = self.store.lock().expect("store poisoned");
-            let unread = store.unread_count().unwrap_or(0);
-            let recent = store
-                .list(&Query {
-                    unread_only: true,
-                    limit: 5,
-                    ..Default::default()
-                })
-                .unwrap_or_default()
-                .into_iter()
-                .map(|m| {
-                    let label = format!("{}: {}", m.message.app, m.message.display_title());
-                    (m.message.id, truncate(&label, 60))
-                })
-                .collect::<Vec<_>>();
-            (unread, recent)
-        };
-        let dnd = self.settings.borrow().do_not_disturb;
-        let conn = self.conn.get();
-        self.rt.spawn(async move {
-            handle
-                .update(move |t| {
-                    t.unread = unread;
-                    t.recent = recent;
-                    t.dnd = dnd;
-                    t.conn = conn;
-                })
-                .await;
-        });
+        #[cfg(target_os = "linux")]
+        {
+            let Some(handle) = self.tray.borrow().clone() else {
+                return;
+            };
+            let (unread, recent) = {
+                let store = self.store.lock().expect("store poisoned");
+                let unread = store.unread_count().unwrap_or(0);
+                let recent = store
+                    .list(&Query {
+                        unread_only: true,
+                        limit: 5,
+                        ..Default::default()
+                    })
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|m| {
+                        let label = format!("{}: {}", m.message.app, m.message.display_title());
+                        (m.message.id, truncate(&label, 60))
+                    })
+                    .collect::<Vec<_>>();
+                (unread, recent)
+            };
+            let dnd = self.settings.borrow().do_not_disturb;
+            let conn = self.conn.get();
+            self.rt.spawn(async move {
+                handle
+                    .update(move |t| {
+                        t.unread = unread;
+                        t.recent = recent;
+                        t.dnd = dnd;
+                        t.conn = conn;
+                    })
+                    .await;
+            });
+        }
     }
 
     fn start_tray(self: &Rc<Self>) {
-        let (tx, rx) = async_channel::unbounded::<TrayCmd>();
-        let tray = PcTray::new(tx, self.settings.borrow().do_not_disturb);
-        let weak = Rc::downgrade(self);
-        let rt = self.rt.clone();
-        glib::spawn_future_local(async move {
-            use ksni::TrayMethods;
-            match rt.spawn(async move { tray.spawn().await }).await {
-                Ok(Ok(handle)) => {
-                    if let Some(ui) = weak.upgrade() {
-                        *ui.tray.borrow_mut() = Some(handle);
-                        ui.update_tray();
+        #[cfg(target_os = "linux")]
+        {
+            let (tx, rx) = async_channel::unbounded::<TrayCmd>();
+            let tray = tray::PcTray::new(tx, self.settings.borrow().do_not_disturb);
+            let weak = Rc::downgrade(self);
+            let rt = self.rt.clone();
+            glib::spawn_future_local(async move {
+                use ksni::TrayMethods;
+                match rt.spawn(async move { tray.spawn().await }).await {
+                    Ok(Ok(handle)) => {
+                        if let Some(ui) = weak.upgrade() {
+                            *ui.tray.borrow_mut() = Some(handle);
+                            ui.update_tray();
+                        }
                     }
+                    Ok(Err(e)) => tracing::warn!(
+                        "no panel icon ({e}); install/enable the AppIndicator extension to get one"
+                    ),
+                    Err(e) => tracing::warn!("panel icon task failed: {e}"),
                 }
-                Ok(Err(e)) => tracing::warn!(
-                    "no panel icon ({e}); install/enable the AppIndicator extension to get one"
-                ),
-                Err(e) => tracing::warn!("panel icon task failed: {e}"),
-            }
-        });
-        let weak = Rc::downgrade(self);
-        glib::spawn_future_local(async move {
-            while let Ok(cmd) = rx.recv().await {
-                let Some(ui) = weak.upgrade() else { break };
-                ui.on_tray(cmd);
-            }
-        });
+            });
+            let weak = Rc::downgrade(self);
+            glib::spawn_future_local(async move {
+                while let Ok(cmd) = rx.recv().await {
+                    let Some(ui) = weak.upgrade() else { break };
+                    ui.on_tray(cmd);
+                }
+            });
+        }
     }
 
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     fn on_tray(self: &Rc<Self>, cmd: TrayCmd) {
         let window = &self.win().window;
         match cmd {
@@ -915,6 +924,13 @@ impl Ui {
                     .toast(&format!("Could not change Start at Login: {e}"));
             }
         });
+        // Start at Login writes an XDG autostart entry: Linux only for now.
+        if !cfg!(target_os = "linux")
+            && let Some(a) = self.app.lookup_action("autostart")
+            && let Ok(a) = a.downcast::<gio::SimpleAction>()
+        {
+            a.set_enabled(false);
+        }
         if self.demo {
             for name in ["autostart", "dnd", "background"] {
                 if let Some(a) = self.app.lookup_action(name)

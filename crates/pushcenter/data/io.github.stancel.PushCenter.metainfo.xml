@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Brad Stancel -->
+<component type="desktop-application">
+  <id>io.github.stancel.PushCenter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>PushCenter</name>
+  <summary>Desktop push notifications</summary>
+  <developer id="io.github.stancel">
+    <name>Brad Stancel</name>
+  </developer>
+  <description>
+    <p>
+      Read, search and dismiss your Pushover messages on the desktop without
+      reaching for your phone. PushCenter receives messages in real time, shows
+      them as native notifications, keeps a searchable history, and lets you
+      acknowledge emergency alerts.
+    </p>
+    <p>
+      PushCenter is an unofficial Pushover Open Client. It is not released or
+      supported by Pushover. A Pushover account and a Pushover for Desktop
+      licence are required; both are available from Pushover.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.stancel.PushCenter.desktop</launchable>
+  <url type="homepage">https://github.com/stancel/PushCenter</url>
+  <url type="bugtracker">https://github.com/stancel/PushCenter/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/stancel/PushCenter/master/docs/images/pushcenter-main.png</image>
+      <caption>Message history with an emergency alert (demo data)</caption>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-05"/>
+  </releases>
+</component>

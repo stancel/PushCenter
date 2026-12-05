@@ -22,6 +22,14 @@ Artifacts produced:
 - `crates/pushcenter/data/`: launcher entry, app icon SVG, stylesheet
   (embedded; the app writes the entry and icon into `~/.local/share` itself).
 - An optional systemd **user** unit under `packaging/` for headless `listen`.
+- Packages built by GitHub Actions (`.github/workflows/packages.yml`): `.deb`
+  (Ubuntu 24.04 runner), `.rpm` (Fedora 42 container), and experimental
+  Windows installer (MSYS2 UCRT64 + Inno Setup) and macOS `.dmg` (Homebrew +
+  dylibbundler, ad-hoc signed). Tags `v*` create a **draft** release; never
+  publish a release or push a tag without Brad's go-ahead.
+- Icon sources in `images/` (Brad's artwork). The app icon is
+  `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
+  `images/PushCenter-icon.svg`; PNGs are rendered at build time.
 
 ### Hard constraints — read before changing names, branding or storage
 
@@ -114,6 +122,17 @@ kill $(pgrep -f '^/var/tmp/cargo-target/pushcenter/debug/pushcenter --demo')
 # Broadway quirk: after one mouse click the pointer grab sticks, so later
 # clicks land in the first-clicked widget. Use one click per fresh instance,
 # or keys (j/k/m//). Not a PushCenter bug; GNOME Calculator does the same.
+
+# Packages locally, same scripts as CI (clean containers, nothing installed
+# on the host; chown the outputs back afterwards)
+docker run --rm -v "$PWD":/src -w /src -e CARGO_TARGET_DIR=/build/target ubuntu:24.04 \
+  bash -c '...apt deps + rustup + cargo install cargo-deb...; packaging/scripts/build-deb.sh'
+# (fedora:42 + cargo-generate-rpm + packaging/scripts/build-rpm.sh for .rpm)
+
+# CI status / manual package build
+gh run list --limit 5
+gh workflow run packages.yml          # builds all packages, no release
+gh run watch
 
 # Lint docs
 rstcheck --report-level warning *.rst docs/*.rst

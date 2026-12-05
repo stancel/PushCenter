@@ -9,7 +9,8 @@
 //!   and it gives the launcher entry.
 //! - `~/.local/share/icons/hicolor/scalable/apps/<app id>.svg`: app icon.
 //!
-//! Only these two files, named after PushCenter's own app id, are touched.
+//! Only these two files, named after PushCenter's own app id, are touched,
+//! and nothing at all when a package already installed the entry system-wide.
 
 use super::APP_ID;
 use std::path::{Path, PathBuf};
@@ -65,7 +66,26 @@ fn data_dir() -> Option<PathBuf> {
 
 /// Install or refresh the desktop file and icon. Returns true if anything
 /// changed (GNOME may need a moment to notice a new desktop file).
+/// True when a package (.deb, .rpm, Flatpak) already installed the
+/// launcher entry somewhere on `XDG_DATA_DIRS`.
+fn system_entry_exists() -> bool {
+    let dirs = std::env::var("XDG_DATA_DIRS")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    dirs.split(':').any(|d| {
+        !d.is_empty()
+            && Path::new(d)
+                .join("applications")
+                .join(format!("{APP_ID}.desktop"))
+                .is_file()
+    })
+}
+
 pub fn ensure_desktop_integration() -> bool {
+    if system_entry_exists() {
+        return false;
+    }
     let Some(data) = data_dir() else { return false };
     let desktop = data.join("applications").join(format!("{APP_ID}.desktop"));
     let icon = data

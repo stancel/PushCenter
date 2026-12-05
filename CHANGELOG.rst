@@ -9,6 +9,29 @@ Changelog
 2026-12-05
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-05-packaging:
+
+Packaging, CI and New Icon
+----------------------------------------------------------------------
+
+- New app icon and logo from ``images/`` (SVG, 1024 px PNG); the icon is
+  the launcher/app icon and is shown at the top of the README
+- GitHub Actions: ``ci.yml`` (fmt, clippy, tests, rstcheck) and
+  ``packages.yml`` (``.deb`` on Ubuntu 24.04, ``.rpm`` in Fedora 42,
+  experimental Windows installer and macOS ``.dmg``; draft release with
+  ``SHA256SUMS`` on ``v*`` tags; manual runs attach packages to the run)
+- ``cargo-deb`` and ``cargo-generate-rpm`` metadata; AppStream metainfo;
+  icon PNGs rendered at build time (``packaging/scripts/``)
+- Windows (MSYS2 + Inno Setup) and macOS (``.app`` + ``.dmg``, ad-hoc
+  signed) bundle scripts; the app locates bundled GTK data and fills in
+  the image-loader list at startup
+- Portability: Keychain / Credential Manager via the ``keyring`` crate
+  off Linux; panel icon, launcher self-install and Start at Login are
+  Linux-only; Windows release builds are GUI programs that reattach to
+  a parent console for CLI use
+- The app no longer writes a per-user launcher entry when a package
+  installed one system-wide
+
 .. _pushcenter-changelog-2026-12-05-gui:
 
 Desktop App
