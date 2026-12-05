@@ -12,7 +12,6 @@ repository.workspace = true
 [dependencies]
 adw = { version = "0.9.2", package = "libadwaita", features = ["v1_5"] }
 anyhow = "1.0.105"
-async-channel = "2.5.0"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 dirs = "7.0.0"
 gtk = { version = "0.11.5", package = "gtk4", features = ["v4_14"] }
@@ -28,6 +27,7 @@ url = "2.5.9"
 
 # Panel icon via StatusNotifierItem: a Linux desktop protocol.
 [target.'cfg(target_os = "linux")'.dependencies]
+async-channel = "2.5.0"
 ksni = { version = "0.3.8", features = ["ayatana"] }
 
 [target."cfg(windows)".dependencies]

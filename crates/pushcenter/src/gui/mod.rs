@@ -110,6 +110,7 @@ pub struct Ui {
     engine: RefCell<Option<Arc<Engine>>>,
     engine_task: RefCell<Option<tokio::task::AbortHandle>>,
     conn: Cell<Conn>,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     tray: RefCell<Option<tray::Handle>>,
     alerts_open: RefCell<HashSet<String>>,
     hold: RefCell<Option<gio::ApplicationHoldGuard>>,

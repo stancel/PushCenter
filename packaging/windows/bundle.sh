@@ -40,6 +40,7 @@ GDK_PIXBUF_MODULEDIR="$loaders/loaders" gdk-pixbuf-query-loaders \
 
 cp "$prefix/share/glib-2.0/schemas/gschemas.compiled" "$out/share/glib-2.0/schemas/"
 cp -r "$prefix/share/icons/Adwaita" "$prefix/share/icons/hicolor" "$out/share/icons/"
+rm -rf "$out/share/icons/Adwaita/cursors"   # not used outside Linux
 mkdir -p "$out/share/icons/hicolor/scalable/apps"
 cp crates/pushcenter/data/io.github.stancel.PushCenter.svg "$out/share/icons/hicolor/scalable/apps/"
 gtk4-update-icon-cache -q -t -f "$out/share/icons/hicolor" || true

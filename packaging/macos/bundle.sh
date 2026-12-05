@@ -23,7 +23,8 @@ dylibbundler -of -b -cd -x "$contents/MacOS/pushcenter" -d "$fw" -p @executable_
 
 # Image loaders (SVG icons) plus a loader list with a path placeholder that
 # the app fills in at startup.
-cp -R "$brew_prefix/lib/gdk-pixbuf-2.0" "$res/lib/"
+# -L: Homebrew links the SVG loader in from librsvg; copy the real file.
+cp -RL "$brew_prefix/lib/gdk-pixbuf-2.0" "$res/lib/"
 loaders="$res/lib/gdk-pixbuf-2.0/2.10.0"
 for l in "$loaders"/loaders/*.so; do
   dylibbundler -of -b -cd -x "$l" -d "$fw" -p @executable_path/../Frameworks/
@@ -37,6 +38,7 @@ GDK_PIXBUF_MODULEDIR="$loaders/loaders" gdk-pixbuf-query-loaders \
 cp "$brew_prefix/share/glib-2.0/schemas/"*.xml "$res/share/glib-2.0/schemas/" 2>/dev/null || true
 glib-compile-schemas "$res/share/glib-2.0/schemas"
 cp -R "$brew_prefix/share/icons/Adwaita" "$brew_prefix/share/icons/hicolor" "$res/share/icons/"
+rm -rf "$res/share/icons/Adwaita/cursors"   # not used outside Linux
 mkdir -p "$res/share/icons/hicolor/scalable/apps"
 cp crates/pushcenter/data/io.github.stancel.PushCenter.svg "$res/share/icons/hicolor/scalable/apps/"
 

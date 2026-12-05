@@ -184,7 +184,7 @@ device, not both: Pushover allows one live connection per device and
 closes the older one. The systemd unit in ``packaging/systemd/`` is only
 for the headless listener.
 
-To build the packages yourself, see :ref:`pushcenter-packaging` below.
+To build the packages yourself, see *Packaging and Releases* below.
 
 .. _pushcenter-key-commands:
 
