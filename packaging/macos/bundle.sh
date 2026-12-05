@@ -19,7 +19,16 @@ rm -rf "$app" dist/dmg
 mkdir -p "$contents/MacOS" "$res/share/glib-2.0/schemas" "$res/share/icons" "$res/lib" "$fw"
 
 cp "$target_dir/release/pushcenter" "$contents/MacOS/pushcenter"
-dylibbundler -of -b -cd -x "$contents/MacOS/pushcenter" -d "$fw" -p @executable_path/../Frameworks/
+
+# dylibbundler asks on stdin when it cannot resolve a library; answer
+# "quit" so CI fails at once instead of hanging, and tell it where
+# Homebrew keeps everything (loaders copied out of their Cellar lose their
+# @loader_path-relative references).
+bundle_libs() {
+  dylibbundler -of -b -cd -x "$1" -d "$fw" -p @executable_path/../Frameworks/ \
+    -s "$brew_prefix/lib" < <(yes quit)
+}
+bundle_libs "$contents/MacOS/pushcenter"
 
 # Image loaders (SVG icons) plus a loader list with a path placeholder that
 # the app fills in at startup.
@@ -27,7 +36,7 @@ dylibbundler -of -b -cd -x "$contents/MacOS/pushcenter" -d "$fw" -p @executable_
 cp -RL "$brew_prefix/lib/gdk-pixbuf-2.0" "$res/lib/"
 loaders="$res/lib/gdk-pixbuf-2.0/2.10.0"
 for l in "$loaders"/loaders/*.so; do
-  dylibbundler -of -b -cd -x "$l" -d "$fw" -p @executable_path/../Frameworks/
+  bundle_libs "$l"
 done
 rm -f "$loaders/loaders.cache"
 abs_res="$(cd "$res" && pwd -P)"

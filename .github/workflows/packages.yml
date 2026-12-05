@@ -38,6 +38,7 @@ jobs:
   deb:
     name: .deb (Ubuntu 24.04+, Debian 13+)
     needs: version
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -67,6 +68,7 @@ jobs:
   rpm:
     name: .rpm (Fedora 42+)
     needs: version
+    timeout-minutes: 40
     runs-on: ubuntu-24.04
     container: fedora:42
     steps:
@@ -96,6 +98,7 @@ jobs:
   windows:
     name: Windows installer (experimental)
     needs: version
+    timeout-minutes: 60
     runs-on: windows-2022
     continue-on-error: true
     defaults:
@@ -147,6 +150,7 @@ jobs:
   macos:
     name: macOS .dmg (experimental, Apple silicon)
     needs: version
+    timeout-minutes: 45
     runs-on: macos-15
     continue-on-error: true
     steps:
