@@ -40,9 +40,15 @@ Desktop Notifications
 
 Sent as ``GNotification`` (``gio::Notification``), so they appear in
 GNOME's notification list under PushCenter's name and icon, and their
-buttons call back into the app. Title is the message title, or the app
-name when there is none; body is the message; icon is the sending app's
-cached Pushover icon.
+buttons call back into the app as ``app.*`` actions. Title is the
+message title, or the app name when there is none; the body is
+``<app> · <text>``; the icon is the sending app's cached Pushover icon.
+GNOME only displays a GApplication's notifications when a launcher entry
+with its app id exists, which is why the app installs one on startup
+(``gui/install.rs``). More than three new messages at once become one
+summary notification (*N new messages*, with *Mark All Read*). Do Not
+Disturb suppresses everything except emergencies. Reading, acknowledging
+or deleting a message withdraws its notification.
 
 .. list-table:: Pushover priority mapping
    :header-rows: 1
@@ -55,28 +61,33 @@ cached Pushover icon.
    * - -1
      - Popup with low priority (no sound, does not interrupt).
    * - 0
-     - Normal popup. Buttons: **Mark read**, **Open link** (if a URL
+     - Normal popup. Buttons: **Mark Read**, **Open Link** (if a URL
        is present). Clicking the body opens the message in the window.
    * - 1
-     - High-priority popup (``Urgent``), stays until dismissed.
+     - ``High`` priority popup.
    * - 2
-     - Emergency: popup plus an always-on-top alert window with one
-       large **Acknowledge** button. Acknowledging calls the receipts
-       API, which stops the retries on every device. Closing the window
-       without acknowledging does not acknowledge.
+     - Emergency: ``Urgent`` popup with **Acknowledge**, and the window
+       is raised with an ``AdwAlertDialog`` (*Later* / *Acknowledge*).
+       One dialog per receipt, however often Pushover repeats it.
+       Acknowledging calls the receipts API, which stops the retries on
+       every device, and marks every repeat acknowledged. *Later* does
+       not acknowledge. (A true always-on-top window is not possible
+       on Wayland, hence the dialog.)
 
 .. _pushcenter-architecture-ui-tray:
 
 Tray Icon
 ----------------------------------------------------------------------
 
-A StatusNotifierItem (works with the AppIndicator extension Ubuntu
-enables by default). The icon carries an unread badge and a dot for
-connection trouble. Menu:
+A StatusNotifierItem via ``ksni`` (works with the AppIndicator extension
+Ubuntu enables by default). The icon is drawn with Cairo: a light bell
+for GNOME's dark top bar, dimmed when offline, signed out or in Do Not
+Disturb, with a red dot when anything is unread. The unread count is the
+Ayatana label beside the icon. Left click toggles the window. Menu:
 
 - the five newest unread messages (click to open)
-- **Mark all read**
-- **Do not disturb** (keep collecting, no popups)
+- **Mark All Read**
+- **Do Not Disturb** (checkbox; same setting as the window menu)
 - **Open PushCenter** / **Quit**
 
 If no tray host is running, PushCenter still works; the window and
@@ -103,14 +114,33 @@ An ``AdwNavigationSplitView`` laid out in three panes:
    +----------------+-----------------------------+------------------------+
      sidebar           message list                 detail
 
-- **Sidebar:** All, Unread, Emergency, then one row per sending app with
-  its icon and unread count.
-- **List:** grouped by day, unread shown bold with a dot, priority shown
-  by an accent stripe. Live search over title, body and app.
-- **Detail:** full message (Pushover's HTML subset rendered as Pango
-  markup), sender, time, link button, copy, mark unread, delete.
-- Collapses to one pane on narrow windows.
+Built as an ``AdwOverlaySplitView`` (sidebar) around an
+``AdwNavigationSplitView`` (list and detail). Breakpoints fold it to two
+panes below 900 sp and one pane below 620 sp.
+
+- **Sidebar:** All Messages, Unread, Emergency (count of pending
+  acknowledgements), then one row per sending app with its icon (or
+  initials avatar) and unread count.
+- **List:** grouped by day (*Today*, *Yesterday*, date), unread shown
+  bold with a dot, priority shown by a coloured stripe and a badge
+  (*High*, *Emergency*, *Acknowledged*). Live search over title, body
+  and app. Banner above the list for sign-in and connection problems;
+  connection state as the header subtitle.
+- **Detail:** sender, time, priority, emergency card with
+  **Acknowledge**, title, body (Pushover's HTML subset and bare URLs
+  turned into safe Pango markup by ``gui/markup.rs``), link button;
+  header buttons for open link, toggle read, copy, delete.
 - Follows the system light/dark style and accent colour.
+
+**What marks a message read:** a click, Enter, ``j``/``k``, opening its
+link, *Mark Read* on its notification, or the mark-all actions. Merely
+selecting a row (GTK selects the first row when the list gets focus)
+only shows it, so opening the window never marks anything read by
+itself.
+
+**Rebuilds are deferred.** The list and sidebar are rebuilt on an idle
+callback, never inside an input handler: destroying a row while GTK is
+still processing a click on it leaves a stale pointer grab.
 
 .. list-table:: Keyboard shortcuts
    :header-rows: 1
@@ -124,25 +154,52 @@ An ``AdwNavigationSplitView`` laid out in three panes:
      - Toggle read
    * - ``Shift+M``
      - Mark everything in the current view read
-   * - ``o`` / ``Enter``
+   * - ``o``
      - Open the message's link
+   * - ``c``
+     - Copy the message (title, text, link)
+   * - ``a``
+     - Acknowledge an emergency message
    * - ``Ctrl+F`` or ``/``
      - Search
    * - ``Delete``
      - Delete from local history
    * - ``Ctrl+W``
      - Hide window (keeps running)
+   * - ``Ctrl+Q``
+     - Quit
+   * - ``Ctrl+?``
+     - Shortcuts window
 
 .. _pushcenter-architecture-ui-setup:
 
 First-Run Setup
 ----------------------------------------------------------------------
 
-An ``AdwDialog`` with three steps: sign in (email, password), two-factor
-code (only if Pushover answers HTTP 412), device name (default
-``pushcenter-<hostname>``, ``[A-Za-z0-9_-]``, up to 25 characters). It
-explains the licence requirement and states that PushCenter is an
-unofficial client. The password is used once and dropped.
+An ``AdwDialog`` (``gui/setup.rs``): email, password and device name
+(default ``pushcenter-<hostname>``, ``[A-Za-z0-9_-]``, up to 25
+characters), then a two-factor step only if Pushover answers HTTP 412. If
+registering the device fails (name taken), the user can change the name
+and retry without the password. It explains the licence requirement and
+states that PushCenter is an unofficial client. The password is cleared
+from the field once used and never stored. Shown automatically on start
+when no session is stored, and from *Sign In…* in the menu.
+
+.. _pushcenter-architecture-ui-misc:
+
+Background, Autostart, Demo
+----------------------------------------------------------------------
+
+- Closing the window hides it; the app holds itself open for the panel
+  icon and notifications (*Keep Running in Background*, on by default).
+  *Quit* in either menu, or ``Ctrl+Q``, exits.
+- *Start at Login* writes ``~/.config/autostart/<app id>.desktop``
+  running ``pushcenter --hidden``.
+- Settings (Do Not Disturb, background) live in
+  ``$XDG_CONFIG_HOME/pushcenter/settings.json``.
+- ``pushcenter --demo`` runs with an in-memory store of made-up
+  messages, a separate app id, and no keyring, engine, panel icon or
+  notifications. Used for screenshots and UI testing.
 
 .. _pushcenter-architecture-components:
 
@@ -186,17 +243,42 @@ Components
      - built
      - ``login``, ``logout``, ``status``, ``listen``, ``sync``,
        ``list``, ``apps``, ``show``, ``read``, ``unread``, ``ack``.
-   * - ``pushcenter`` (GTK app)
-     - next
-     - GTK4 + libadwaita UI (``gtk4``, ``libadwaita`` crates, features
-       capped at GTK 4.14 / libadwaita 1.5), notifications, actions.
-       Needs ``libgtk-4-dev`` and ``libadwaita-1-dev`` installed.
-   * - tray
-     - next
-     - StatusNotifierItem via ``ksni`` (pure D-Bus, no GTK3).
+   * - ``pushcenter-core::icons``
+     - built
+     - App-icon cache in ``$XDG_CACHE_HOME/pushcenter/icons``; the
+       engine fills it before reporting new messages.
+   * - ``pushcenter::gui`` (``mod.rs``)
+     - built
+     - ``AdwApplication``: actions, engine lifecycle, notifications,
+       emergency alerts, sign-in/out, tray wiring.
+   * - ``gui::window``
+     - built
+     - The history window (GTK 4.14 / libadwaita 1.5 features).
+   * - ``gui::setup``, ``gui::markup``, ``gui::install``,
+       ``gui::config``, ``gui::demo``
+     - built
+     - Sign-in dialog; message text to safe Pango markup; launcher
+       entry and icon; settings and autostart; demo data.
+   * - ``gui::tray``
+     - built
+     - StatusNotifierItem via ``ksni`` (pure D-Bus, no GTK3), icon drawn
+       with Cairo.
 
-Background networking runs on a Tokio runtime in its own thread and talks
-to the GTK main loop over a channel; the UI never blocks on the network.
+**Threads.** GTK runs on the main thread. The engine, keyring, HTTP calls
+and tray service run on a multi-threaded Tokio runtime created in
+``main``. The GUI awaits Tokio join handles from
+``glib::spawn_future_local`` and drains the engine's event channel on the
+main loop; widgets are only touched on the main thread. Everything the
+user can do is an ``app.*`` action, so window buttons, notification
+buttons, menus and shortcuts share one code path.
+
+**Testing the UI.** ``pushcenter --demo`` under GTK's Broadway backend
+(``gtk4-broadwayd :7`` then ``GDK_BACKEND=broadway BROADWAY_DISPLAY=:7``)
+renders into a browser page, which headless Chrome via Playwright can
+screenshot and drive without touching the real desktop. Keyboard input
+is reliable there; consecutive mouse clicks are not (Broadway keeps the
+first pointer grab; stock GTK apps show the same), so use one click per
+fresh instance or keys.
 
 .. _pushcenter-architecture-deployment-layout:
 
@@ -213,10 +295,16 @@ Deployment Layout
    * - ``pushcenter`` binary
      - ``crates/pushcenter/``
      - ``~/.cargo/bin/pushcenter``
-   * - Desktop entry
-     - ``packaging/desktop/``
-     - ``~/.local/share/applications/``
-   * - ``pushcenter.service`` (user unit)
+   * - Launcher entry (written by the app)
+     - ``crates/pushcenter/data/``
+     - ``~/.local/share/applications/io.github.stancel.PushCenter.desktop``
+   * - App icon (written by the app)
+     - ``crates/pushcenter/data/``
+     - ``~/.local/share/icons/hicolor/scalable/apps/``
+   * - Autostart entry (*Start at Login*)
+     - generated
+     - ``~/.config/autostart/io.github.stancel.PushCenter.desktop``
+   * - ``pushcenter.service`` (optional, headless ``listen`` only)
      - ``packaging/systemd/``
      - ``~/.config/systemd/user/``
 
@@ -234,8 +322,8 @@ Configuration
    * - Session secret, device id
      - Desktop keyring (Secret Service), attribute
        ``application=pushcenter``. Never on disk.
-   * - Settings (DND, popups per priority, history retention)
-     - ``$XDG_CONFIG_HOME/pushcenter/config.toml``
+   * - Settings (Do Not Disturb, keep running in background)
+     - ``$XDG_CONFIG_HOME/pushcenter/settings.json``
    * - Message history
      - ``$XDG_DATA_HOME/pushcenter/messages.db``
    * - Icon and sound cache

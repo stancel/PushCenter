@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PushCenter app icon. Copyright (C) 2026 Brad Stancel. GPL-3.0-or-later. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a9fb3"/>
+      <stop offset="1" stop-color="#5b3a8f"/>
+    </linearGradient>
+    <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e3f0"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <rect x="8" y="104" width="112" height="16" rx="8" fill="#000" opacity="0.10"/>
+  <circle cx="64" cy="31" r="6" fill="url(#bell)"/>
+  <path d="M38 60 A26 26 0 0 1 90 60 L92 80 L102 90 L26 90 L36 80 Z" fill="url(#bell)"/>
+  <circle cx="64" cy="97" r="9" fill="url(#bell)"/>
+  <circle cx="93" cy="37" r="13" fill="#f6d32d" stroke="#5b3a8f" stroke-width="4"/>
+</svg>

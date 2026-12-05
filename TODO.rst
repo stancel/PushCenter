@@ -42,26 +42,27 @@ Done 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
 Desktop UI
 ----------------------------------------------------------------------
 
-- Install ``libgtk-4-dev`` and ``libadwaita-1-dev`` on Cybertron
-  (not present yet; needs sudo)
-- Desktop notifications with actions (Open, Open link, Mark read)
-- Tray icon with unread count and menu (StatusNotifierItem)
-- GTK4 + libadwaita history window: app sidebar, message list, detail
-  pane, search, keyboard shortcuts
-- First-run setup dialog; About dialog with the "unofficial Pushover
-  Open Client" statement
-- Emergency-priority alert window that stays until acknowledged
+Built 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
+
+- Brad: first real run on brad-pf-laptop. Stop ``pushcenter listen``
+  first, then ``cargo install --path crates/pushcenter`` and run
+  ``pushcenter``. Check: notifications appear (and their buttons work),
+  panel icon and count, emergency alert, *Start at Login*
+- Verify the panel icon's look on the real top bar (only drawn and
+  tested off-screen so far)
+- Check notification click-through when the window is hidden
+- Optional: a light-panel variant of the panel icon (it is drawn for
+  GNOME's dark top bar)
 
 .. _pushcenter-todo-high-deploy:
 
 Deploy to Target Locations
 ----------------------------------------------------------------------
 
-- ``cargo install --path .`` to ``~/.cargo/bin/pushcenter``
-- Install the ``.desktop`` file and an app icon
-- Implement ``--background`` and enable ``pushcenter.service``
-  (user unit) with ``systemctl --user enable --now``
-- Run it on Cybertron for a week alongside the phone
+- ``cargo install --path crates/pushcenter`` to ``~/.cargo/bin/pushcenter``
+  (launcher entry and icon are installed by the app on start)
+- Turn on *Start at Login* from the main menu
+- Run it for a week alongside the phone
 
 .. _pushcenter-todo-medium:
 
@@ -108,7 +109,8 @@ Future Enhancements
 - Play the message's Pushover sound (cached), honour quiet hours
 - Rules: per-app mute, keyword highlight, auto-mark-read
 - Windows and macOS front ends (contributors welcome)
-- Optional CLI (``pushcenter list``, ``pushcenter read --all``)
+- History retention setting and a Preferences dialog
+- Notification sound per Pushover ``sound`` (cached download)
 
 .. _pushcenter-todo-low-writings:
 

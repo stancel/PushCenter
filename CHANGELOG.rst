@@ -9,6 +9,41 @@ Changelog
 2026-12-05
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-05-gui:
+
+Desktop App
+----------------------------------------------------------------------
+
+- ``pushcenter`` with no arguments starts a GTK 4.14 / libadwaita 1.5
+  desktop app (``crates/pushcenter/src/gui/``): sidebar of views and
+  apps, day-grouped message list with search, message detail with
+  Pushover HTML and clickable links, emergency card and dialog,
+  keyboard shortcuts, shortcuts window, About dialog, sign-in dialog
+  with two-factor and device-name retry, sign out
+- GNotifications with Mark Read / Open Link / Acknowledge buttons,
+  priority mapping, burst summary, Do Not Disturb (emergencies still
+  alert), withdrawn when read
+- Panel icon via ``ksni``: Cairo-drawn bell, unread count as Ayatana
+  label, menu with newest unread, Mark All Read, Do Not Disturb, Quit
+- Runs in the background when the window closes; *Start at Login*
+  writes an XDG autostart entry (``--hidden``); ``--demo`` mode with
+  sample data for screenshots and UI testing
+- Installs its launcher entry (needed for GNOME notifications) and icon
+  into ``~/.local/share`` on start; registers the icon with GTK directly
+- Core: ``Query.min_priority``; acknowledging marks every repeat of an
+  emergency (same receipt) acknowledged; new ``icons`` cache used by
+  the engine before reporting messages
+- Fixed during off-screen testing: header callback borrow panic, stale
+  pointer grab from rebuilding rows inside click handlers (rebuilds now
+  deferred to idle), opening the window auto-marking the first message
+  read, link markup failing validation, cramped panes
+- Moved the launcher entry to ``crates/pushcenter/data/``; systemd unit
+  is now documented as headless-only
+- Cargo build output moved to ``/var/tmp/cargo-target/pushcenter`` via a
+  git-ignored ``.cargo/config.toml`` (keeps it out of the synced home
+  directory)
+- README screenshots (demo data) in ``docs/images/``
+
 .. _pushcenter-changelog-2026-12-05-core:
 
 Networking Core and CLI

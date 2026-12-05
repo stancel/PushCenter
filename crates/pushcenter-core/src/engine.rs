@@ -22,6 +22,7 @@
 use crate::api::ApiClient;
 use crate::backoff::Backoff;
 use crate::error::{Error, Result};
+use crate::icons::IconCache;
 use crate::model::{Message, Session};
 use crate::push::{self, PushConnection, PushEvent, SessionEnd};
 use crate::store::Store;
@@ -85,6 +86,7 @@ pub struct Engine {
     session: Session,
     config: EngineConfig,
     events: UnboundedSender<EngineEvent>,
+    icons: Option<IconCache>,
 }
 
 impl Engine {
@@ -101,6 +103,26 @@ impl Engine {
             session,
             config,
             events,
+            icons: None,
+        }
+    }
+
+    /// Download each new message's app icon into `cache` before reporting
+    /// it, so notifications can show the icon. Icon failures are ignored.
+    pub fn with_icon_cache(mut self, cache: IconCache) -> Self {
+        self.icons = Some(cache);
+        self
+    }
+
+    async fn fetch_icons(&self, messages: &[Message]) {
+        let Some(cache) = &self.icons else { return };
+        let mut names: Vec<&str> = messages.iter().filter_map(|m| m.icon.as_deref()).collect();
+        names.sort_unstable();
+        names.dedup();
+        for name in names {
+            if let Err(e) = cache.ensure(name).await {
+                tracing::debug!(icon = name, error = %e, "icon not cached");
+            }
         }
     }
 
@@ -160,6 +182,7 @@ impl Engine {
             match self.sync().await {
                 Ok(msgs) => {
                     if !msgs.is_empty() {
+                        self.fetch_icons(&msgs).await;
                         self.emit(EngineEvent::CaughtUp(msgs));
                     }
                     break;
@@ -242,6 +265,7 @@ impl Engine {
     async fn sync_and_emit(&self) -> Result<()> {
         let fresh = self.sync().await?;
         if !fresh.is_empty() {
+            self.fetch_icons(&fresh).await;
             self.emit(EngineEvent::NewMessages(fresh));
         }
         Ok(())

@@ -35,6 +35,8 @@ pub struct Query {
     pub aid: Option<u64>,
     /// Case-insensitive substring of title, message or app name.
     pub search: Option<String>,
+    /// Only messages at or above this priority (2 = emergency).
+    pub min_priority: Option<i8>,
     pub limit: usize,
 }
 
@@ -44,6 +46,7 @@ impl Default for Query {
             unread_only: false,
             aid: None,
             search: None,
+            min_priority: None,
             limit: 200,
         }
     }
@@ -170,9 +173,34 @@ impl Store {
                 }
             }
         }
+        // A repeat of an emergency message that was already acknowledged
+        // here needs no second acknowledgement.
+        tx.execute(
+            "UPDATE messages SET acked = 1, read = 1
+             WHERE acked = 0 AND receipt IN
+                   (SELECT receipt FROM messages WHERE acked = 1 AND receipt IS NOT NULL)",
+            [],
+        )?;
         tx.commit()?;
+        for m in &mut fresh {
+            if m.receipt.is_some() && !m.acked {
+                m.acked = self.is_acked(m.id)?;
+            }
+        }
         fresh.sort_by_key(|m| m.id);
         Ok(fresh)
+    }
+
+    fn is_acked(&self, id: u64) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT acked FROM messages WHERE id = ?1",
+                [to_i64(id)?],
+                |r| r.get(0),
+            )
+            .optional()?
+            .unwrap_or(false))
     }
 
     pub fn get(&self, id: u64) -> Result<Option<StoredMessage>> {
@@ -197,11 +225,12 @@ impl Store {
                     OR instr(lower(coalesce(title,'')), lower(?3)) > 0
                     OR instr(lower(message), lower(?3)) > 0
                     OR instr(lower(app), lower(?3)) > 0)
+               AND (?5 IS NULL OR priority >= ?5)
              ORDER BY date DESC, id DESC
              LIMIT ?4"
         ))?;
         let rows = stmt.query_map(
-            params![q.unread_only, aid, q.search, q.limit as i64],
+            params![q.unread_only, aid, q.search, q.limit as i64, q.min_priority],
             row_to_stored,
         )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -225,11 +254,17 @@ impl Store {
         )?)
     }
 
+    /// Mark an emergency message acknowledged and read, together with every
+    /// repeat of it (Pushover re-sends emergency messages under the same
+    /// receipt until acknowledged). Returns false if no such message.
     pub fn set_acked(&self, id: u64) -> Result<bool> {
         Ok(self.conn.execute(
-            "UPDATE messages SET acked = 1, read = 1 WHERE id = ?1",
+            "UPDATE messages SET acked = 1, read = 1
+             WHERE id = ?1
+                OR (receipt IS NOT NULL
+                    AND receipt = (SELECT receipt FROM messages WHERE id = ?1))",
             params![to_i64(id)?],
-        )? == 1)
+        )? >= 1)
     }
 
     /// Remove from local history.
@@ -447,6 +482,38 @@ mod tests {
             })
             .unwrap();
         assert_eq!(limited.len(), 1);
+
+        let urgent = s
+            .list(&Query {
+                min_priority: Some(1),
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(
+            urgent.iter().map(|m| m.message.id).collect::<Vec<_>>(),
+            [2, 3]
+        );
+    }
+
+    #[test]
+    fn emergency_repeats_share_one_ack() {
+        let mut s = Store::open_in_memory().unwrap();
+        let mut first = msg(1, 7, "pager", "DOWN", 1, 2);
+        first.receipt = Some("same".into());
+        let mut repeat = msg(2, 7, "pager", "DOWN", 2, 2);
+        repeat.receipt = Some("same".into());
+        s.insert_new(&[first, repeat]).unwrap();
+        assert_eq!(s.pending_acks().unwrap().len(), 2);
+        assert!(s.set_acked(1).unwrap());
+        assert!(s.pending_acks().unwrap().is_empty(), "repeat acked too");
+
+        // A later repeat of an acknowledged emergency arrives already acked.
+        let mut late = msg(3, 7, "pager", "DOWN", 3, 2);
+        late.receipt = Some("same".into());
+        let fresh = s.insert_new(&[late]).unwrap();
+        assert!(fresh[0].acked);
+        assert!(!fresh[0].needs_ack());
+        assert!(s.get(3).unwrap().unwrap().read);
     }
 
     #[test]

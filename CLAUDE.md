@@ -16,10 +16,12 @@ messages read (and acknowledge emergency-priority ones) from the keyboard.
 Artifacts produced:
 
 - A Cargo workspace: `crates/pushcenter-core` (library: API client,
-  WebSocket listener, SQLite history, keyring, reconnecting engine) and
-  `crates/pushcenter` (binary: a CLI today; GTK4 + libadwaita window and tray
-  next, on the same core).
-- A systemd **user** unit and an XDG `.desktop` file under `packaging/`.
+  WebSocket listener, SQLite history, keyring, icon cache, reconnecting
+  engine) and `crates/pushcenter` (binary: GTK 4 + libadwaita desktop app
+  with panel icon and GNotifications when run without arguments, plus a CLI).
+- `crates/pushcenter/data/`: launcher entry, app icon SVG, stylesheet
+  (embedded; the app writes the entry and icon into `~/.local/share` itself).
+- An optional systemd **user** unit under `packaging/` for headless `listen`.
 
 ### Hard constraints — read before changing names, branding or storage
 
@@ -43,6 +45,15 @@ Artifacts produced:
   wiremock and a local WebSocket server. `tests/live.rs` (ignored by default)
   hits real Pushover with an obviously fake session only. Never call
   `pushcenter login` or `KeyringStore::save/clear` on Brad's behalf.
+- **Never start the real desktop app or `listen` for Brad.** Both connect
+  with his session; Pushover allows one live connection per device and
+  closes the older one (his running copy would stop). Test the UI with
+  `--demo` under Broadway (below), which uses no account, keyring, tray or
+  notifications.
+- **Build output lives outside `~`** (`~` is Syncthing-replicated): the
+  git-ignored `.cargo/config.toml` sets `target-dir =
+  "/var/tmp/cargo-target/pushcenter"`. Recreate it on a new checkout before
+  building. Binaries: `/var/tmp/cargo-target/pushcenter/debug/pushcenter`.
 - Using an Open Client device requires a Pushover for Desktop licence (one-time
   purchase, 30-day trial after device activation).
 
@@ -52,9 +63,9 @@ API reference: <https://pushover.net/api/client>
 
 | Detail | Value |
 |--------|-------|
-| Hostname | Cybertron |
-| OS | Ubuntu 24.04 LTS |
-| Local IP | 10.0.1.220 |
+| Hostname | brad-pf-laptop (development and daily use; the parent CLAUDE.md's "Cybertron" does not apply here) |
+| OS | Ubuntu 24.04 LTS, GNOME Shell 46 on X11, `ubuntu-appindicators` extension enabled |
+| GTK | GTK 4.14.5, libadwaita 1.5.0 (dev packages installed); crate features capped at `v4_14` / `v1_5` |
 | Repository Path | `~/DevOps-Personal/Internal-Tools/PushCenter/` |
 | Git | Own repo (not the parent Internal-Tools repo), branch `master`, remote `git@github.com:stancel/PushCenter.git` |
 | Toolchain | rustup / cargo in `~/.cargo/bin`, rust-analyzer LSP plugin enabled |
@@ -63,15 +74,16 @@ API reference: <https://pushover.net/api/client>
 
 | Script | Purpose | Repo Path | Deployed Path |
 |--------|---------|-----------|---------------|
-| `pushcenter` | Client binary. CLI now: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack`. GTK UI next | `crates/pushcenter/src/main.rs` | `~/.cargo/bin/pushcenter` (via `cargo install --path crates/pushcenter`) |
-| `pushcenter-core` | Library: `api`, `push`, `store`, `secrets`, `engine`, `backoff`, `model`, `error` | `crates/pushcenter-core/src/` | (linked into the binary) |
-| `io.github.stancel.PushCenter.desktop` | App launcher entry | `packaging/desktop/` | `~/.local/share/applications/` |
+| `pushcenter` | No args: desktop app (`--hidden` for autostart, `--demo` for sample data). Subcommands: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack` | `crates/pushcenter/src/main.rs`, GUI in `crates/pushcenter/src/gui/` | `~/.cargo/bin/pushcenter` (via `cargo install --path crates/pushcenter`) |
+| `pushcenter-core` | Library: `api`, `push`, `store`, `secrets`, `icons`, `engine`, `backoff`, `model`, `error` | `crates/pushcenter-core/src/` | (linked into the binary) |
+| `io.github.stancel.PushCenter.desktop` + `.svg` | Launcher entry and icon; written by the app on start | `crates/pushcenter/data/` | `~/.local/share/applications/`, `~/.local/share/icons/hicolor/scalable/apps/` |
+| autostart entry | "Start at Login" menu toggle | generated in `gui/config.rs` | `~/.config/autostart/io.github.stancel.PushCenter.desktop` |
 
 ## Systemd Units
 
 | Unit File | Deployed Path | Status Command |
 |-----------|---------------|----------------|
-| `pushcenter.service` (user unit; runs `pushcenter listen`, exit 2 = needs sign-in, not restarted) | `~/.config/systemd/user/pushcenter.service` | `systemctl --user status pushcenter.service` |
+| `pushcenter.service` (optional; headless `pushcenter listen` only, never alongside the desktop app; exit 2 = needs sign-in, not restarted) | `~/.config/systemd/user/pushcenter.service` | `systemctl --user status pushcenter.service` |
 
 ## Key Commands
 
@@ -88,17 +100,26 @@ cargo fmt --check
 # Run (Brad does `login` himself: it needs his password and starts the
 # Pushover for Desktop trial on a new device — never run it for him)
 cargo run -q -- status
-cargo run -q -- listen
 cargo run -q -- list --unread
+cargo run -q -- --demo                  # desktop app, sample data, no account
+
+# Off-screen UI check: demo under GTK Broadway, screenshot with Playwright
+# (python3 + playwright installed; uses the installed google-chrome).
+gtk4-broadwayd :7 &
+GDK_BACKEND=broadway BROADWAY_DISPLAY=:7 \
+  /var/tmp/cargo-target/pushcenter/debug/pushcenter --demo &
+# then open http://127.0.0.1:8087/ in headless Chrome and screenshot.
+# Kill by exact command line, never `pkill pushcenter` (Brad's copy):
+kill $(pgrep -f '^/var/tmp/cargo-target/pushcenter/debug/pushcenter --demo')
+# Broadway quirk: after one mouse click the pointer grab sticks, so later
+# clicks land in the first-clicked widget. Use one click per fresh instance,
+# or keys (j/k/m//). Not a PushCenter bug; GNOME Calculator does the same.
 
 # Lint docs
 rstcheck --report-level warning *.rst docs/*.rst
 
-# Deploy
+# Deploy (the app installs its launcher entry and icon on first start)
 cargo install --path crates/pushcenter
-cp packaging/desktop/io.github.stancel.PushCenter.desktop ~/.local/share/applications/
-cp packaging/systemd/pushcenter.service ~/.config/systemd/user/
-systemctl --user daemon-reload && systemctl --user enable --now pushcenter.service
 ```
 
 ## Troubleshooting
@@ -112,8 +133,16 @@ ls -la
 # Point the CLI at a scratch database instead of the real history
 pushcenter --db /tmp/pc-test.db status
 
-# Verbose engine logs
-RUST_LOG=pushcenter_core=debug pushcenter listen
+# Verbose logs (engine and UI selection handlers)
+RUST_LOG=pushcenter_core=debug,pushcenter=debug pushcenter
+
+# Notifications not appearing? GNOME needs the launcher entry with the app id
+ls ~/.local/share/applications/io.github.stancel.PushCenter.desktop
+# and GNOME Settings > Notifications > PushCenter must be enabled
+
+# Is the desktop app already running (single instance on the session bus)?
+gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+  --method org.freedesktop.DBus.NameHasOwner io.github.stancel.PushCenter
 
 # Service and logs
 systemctl --user status pushcenter.service

@@ -15,10 +15,44 @@ without reaching for your phone.
    <https://pushover.net/clients/desktop>`_ to use it; create an account
    and buy a licence at https://pushover.net/.
 
-**Status:** the networking core and a command-line client work: you can
-sign in, receive messages in real time, and read, search and acknowledge
-them in a terminal. The desktop window, tray icon and popups are next.
-See ``TODO.rst``.
+**Status:** early but usable on Ubuntu 24.04 / GNOME: desktop window,
+panel icon, native notifications and a command-line client. See
+``TODO.rst``.
+
+.. image:: docs/images/pushcenter-main.png
+   :alt: PushCenter showing the message list and an emergency message
+         waiting for acknowledgement (demo data)
+
+.. _pushcenter-features:
+
+Features
+======================================================================
+
+- **Native GNOME notifications** with *Mark Read*, *Open Link* and
+  (for emergencies) *Acknowledge* buttons. Pushover priorities are
+  respected: lowest-priority messages never pop up, high ones stay on
+  screen. More than three at once collapse into one summary.
+- **Emergency messages** open an alert you must answer; acknowledging
+  stops the repeats on every device.
+- **History window** (GTK 4 + libadwaita): sidebar of views and sending
+  apps with unread counts, messages grouped by day, search, full message
+  view with links and Pushover's HTML formatting. Adapts to narrow
+  windows. Follows your light/dark style.
+- **Keyboard first:** ``j``/``k`` move (and mark read), ``m`` toggles
+  read, ``Shift+M`` marks the view read, ``o`` opens the link, ``c``
+  copies, ``a`` acknowledges, ``/`` searches, ``Ctrl+?`` lists them all.
+- **Panel icon** (needs the AppIndicator extension, on by default in
+  Ubuntu): unread count beside the icon, newest unread in its menu,
+  *Mark All Read*, *Do Not Disturb*.
+- **Runs in the background:** closing the window keeps it receiving;
+  *Start at Login* in the menu starts it hidden when you log in.
+- **Private by design:** the session token lives in your keyring; your
+  password is used once and never stored; history stays on your
+  computer.
+
+.. image:: docs/images/pushcenter-message.png
+   :alt: An HTML message with formatting, a link and a link button
+         (demo data)
 
 .. _pushcenter-overview:
 
@@ -39,7 +73,7 @@ welcome as contributions later.
 How It Works
 ======================================================================
 
-#. **First run:** a setup dialog asks for your Pushover email, password
+#. **First run:** a sign-in dialog asks for your Pushover email, password
    and (if enabled) two-factor code, logs in once, registers a device,
    and stores only the session secret and device id in your desktop
    keyring. Your password is never saved.
@@ -71,35 +105,43 @@ Key Scripts
    * - Component
      - Purpose
    * - ``pushcenter``
-     - The client. Today a command-line tool (``login``, ``listen``,
-       ``list``, ``show``, ``read``, ``ack`` ...); the desktop window,
-       tray icon and notifications come next
+     - The desktop app (run with no arguments), plus a command-line
+       client (``login``, ``listen``, ``list``, ``show``, ``read``,
+       ``ack`` ...)
    * - ``pushcenter-core``
      - Library crate: Pushover API client, real-time WebSocket listener,
        SQLite history, keyring storage and the reconnecting engine
    * - ``packaging/systemd/pushcenter.service``
-     - systemd user unit that starts PushCenter with your desktop session
-   * - ``packaging/desktop/io.github.stancel.PushCenter.desktop``
-     - Application launcher entry
+     - Optional systemd user unit for the headless ``pushcenter listen``
+       (machines without the desktop app)
+   * - ``crates/pushcenter/data/``
+     - Launcher entry, app icon and stylesheet (embedded in the binary)
 
 .. _pushcenter-deployment:
 
 Deployment
 ======================================================================
 
-Build from source with a current stable Rust toolchain:
+Build from source with a current stable Rust toolchain and the GTK
+development packages:
 
 .. code-block:: bash
 
+   sudo apt install libgtk-4-dev libadwaita-1-dev build-essential pkg-config
    cargo install --path crates/pushcenter
-   cp packaging/desktop/io.github.stancel.PushCenter.desktop \
-      ~/.local/share/applications/
-   cp packaging/systemd/pushcenter.service ~/.config/systemd/user/
-   systemctl --user daemon-reload
-   systemctl --user enable --now pushcenter.service
+   pushcenter            # opens the window; sign in from there
 
-Run ``pushcenter login`` once before enabling the service. Packaged
-builds (``.deb``, Flatpak) are planned.
+On first start PushCenter installs its launcher entry and icon into
+``~/.local/share`` (GNOME only shows an app's notifications when its
+launcher entry exists). Turn on *Start at Login* in the main menu to have
+it start hidden each time you log in.
+
+Use **either** the desktop app **or** ``pushcenter listen`` on one
+device, not both: Pushover allows one live connection per device and
+closes the older one. The systemd unit in ``packaging/systemd/`` is only
+for the headless listener.
+
+Packaged builds (``.deb``, Flatpak) are planned.
 
 .. _pushcenter-key-commands:
 
@@ -108,8 +150,11 @@ Key Commands
 
 .. code-block:: bash
 
-   pushcenter login            # sign in, register this computer
-   pushcenter listen           # stay connected, print arrivals
+   pushcenter                  # desktop app
+   pushcenter --hidden         # desktop app, panel icon only (login autostart)
+   pushcenter --demo           # desktop app with sample data, no account
+   pushcenter login            # sign in from the terminal instead
+   pushcenter listen           # headless: stay connected, print arrivals
    pushcenter list --unread    # unread messages, newest first
    pushcenter show ID          # full message (marks it read)
    pushcenter read --all       # mark everything read
@@ -144,16 +189,20 @@ File Structure
    ├── CLAUDE.md               # notes for Claude Code sessions
    ├── .gitignore
    ├── crates/
-   │   ├── pushcenter-core/    # library: api, push, store, secrets, engine
-   │   │   ├── src/
+   │   ├── pushcenter-core/    # library: api, push, store, secrets,
+   │   │   ├── src/            #   icons, engine
    │   │   └── tests/          # api.rs, engine.rs (mock), live.rs (ignored)
-   │   └── pushcenter/         # binary: CLI now, GTK UI next
-   │       └── src/main.rs
+   │   └── pushcenter/         # binary
+   │       ├── data/           # .desktop, icon SVG, style.css
+   │       └── src/
+   │           ├── main.rs     # CLI and entry point
+   │           └── gui/        # mod (app), window, setup, tray, markup,
+   │                           #   install, config, demo
    ├── packaging/
-   │   ├── desktop/io.github.stancel.PushCenter.desktop
    │   └── systemd/pushcenter.service
    ├── docs/
-   │   └── architecture.rst
+   │   ├── architecture.rst
+   │   └── images/             # README screenshots (demo data)
    └── screenshots/            # local only, git-ignored
 
 .. _pushcenter-contributing:

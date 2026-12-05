@@ -16,9 +16,10 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Command-line front end. The GTK window and tray come later and will sit
-//! on the same `pushcenter-core`; until then this is how to sign in, run
-//! the listener and work with the history.
+//! Entry point. With no subcommand it starts the desktop app (`gui`);
+//! subcommands are a command-line client on the same `pushcenter-core`.
+
+mod gui;
 
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Parser, Subcommand};
@@ -53,6 +54,15 @@ struct Cli {
     /// WebSocket URL, for testing against a mock server.
     #[arg(long, global = true, env = "PUSHCENTER_PUSH_URL", hide = true)]
     push_url: Option<String>,
+
+    /// Start the desktop app without showing its window (panel icon and
+    /// notifications only), e.g. at login.
+    #[arg(long)]
+    hidden: bool,
+
+    /// Start the desktop app with made-up sample messages and no account.
+    #[arg(long)]
+    demo: bool,
 
     #[command(subcommand)]
     command: Option<Command>,
@@ -107,8 +117,7 @@ enum Command {
     Ack { id: u64 },
 }
 
-#[tokio::main]
-async fn main() -> ExitCode {
+fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -118,7 +127,33 @@ async fn main() -> ExitCode {
         .init();
 
     let cli = Cli::parse();
-    match run(cli).await {
+    let rt = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .thread_name("pushcenter-rt")
+        .build()
+    {
+        Ok(rt) => Arc::new(rt),
+        Err(e) => {
+            eprintln!("pushcenter: cannot start runtime: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    if cli.command.is_none() {
+        let code = gui::run(
+            rt,
+            gui::Options {
+                hidden: cli.hidden,
+                demo: cli.demo,
+                db: cli.db,
+                api_base: cli.api_base,
+                push_url: cli.push_url,
+            },
+        );
+        return ExitCode::from(code.get() as u8);
+    }
+
+    match rt.block_on(run(cli)) {
         Ok(code) => code,
         Err(e) => {
             eprintln!("pushcenter: {e:#}");
@@ -129,10 +164,7 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<ExitCode> {
     let Some(command) = &cli.command else {
-        println!(
-            "{BANNER}\n\nRun `pushcenter --help` for commands. The desktop window is not built yet."
-        );
-        return Ok(ExitCode::SUCCESS);
+        unreachable!("no subcommand starts the desktop app");
     };
     match command {
         Command::Login { device_name, yes } => login(&cli, device_name.clone(), *yes).await,
@@ -152,6 +184,7 @@ async fn run(cli: Cli) -> Result<ExitCode> {
                 aid: *app,
                 search: search.clone(),
                 limit: *limit,
+                ..Default::default()
             };
             let rows = store.list(&q)?;
             if rows.is_empty() {
@@ -224,7 +257,7 @@ async fn login(cli: &Cli, device_name: Option<String>, yes: bool) -> Result<Exit
         );
     }
 
-    let device_name = device_name.unwrap_or_else(default_device_name);
+    let device_name = device_name.unwrap_or_else(gui::setup::default_device_name);
     if !is_valid_device_name(&device_name) {
         bail!("device name {device_name:?} must be 1-25 characters of A-Z, a-z, 0-9, _ or -");
     }
@@ -446,31 +479,6 @@ fn build_engine(
     Ok(Engine::new(api(cli)?, store, session, config, events))
 }
 
-/// `pushcenter-<hostname>`, cleaned and cut to Pushover's 25 characters.
-fn default_device_name() -> String {
-    let host = std::fs::read_to_string("/proc/sys/kernel/hostname")
-        .or_else(|_| std::fs::read_to_string("/etc/hostname"))
-        .unwrap_or_default();
-    let host: String = host
-        .trim()
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
-                c
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let mut name = if host.is_empty() {
-        "pushcenter".to_string()
-    } else {
-        format!("pushcenter-{host}")
-    };
-    name.truncate(25);
-    name
-}
-
 fn prompt(label: &str) -> Result<String> {
     print!("{label}");
     std::io::stdout().flush()?;
@@ -638,7 +646,7 @@ mod tests {
 
     #[test]
     fn default_device_name_is_valid() {
-        assert!(is_valid_device_name(&default_device_name()));
+        assert!(is_valid_device_name(&gui::setup::default_device_name()));
     }
 
     #[test]

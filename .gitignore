@@ -37,3 +37,6 @@ venv/
 # Logs and temporary files
 *.log
 *.tmp
+
+# Local cargo config (machine-specific build dir)
+/.cargo/config.toml

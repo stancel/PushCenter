@@ -7,5 +7,6 @@ Exec=pushcenter
 Icon=io.github.stancel.PushCenter
 Terminal=false
 Categories=Network;Utility;GTK;
-Keywords=notifications;push;alerts;
+Keywords=notifications;push;alerts;pushover;
 StartupNotify=true
+X-GNOME-UsesNotifications=true
