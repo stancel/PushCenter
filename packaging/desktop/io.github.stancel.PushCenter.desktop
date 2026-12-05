@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PushCenter
+GenericName=Desktop Push Notifications
+Comment=Read and dismiss your push notifications on the desktop (unofficial Pushover Open Client)
+Exec=pushcenter
+Icon=io.github.stancel.PushCenter
+Terminal=false
+Categories=Network;Utility;GTK;
+Keywords=notifications;push;alerts;
+StartupNotify=true

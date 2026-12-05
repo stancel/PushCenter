@@ -1,0 +1,39 @@
+# IDE
+.idea/
+.qodo/
+.vscode/
+
+# Screenshots (local reference only)
+screenshots/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Rust build output
+/target/
+
+# Environment / secrets — PushCenter keeps its Pushover session secret and
+# device id in the desktop keyring, never in files. These patterns are a
+# backstop in case a debugging session writes one out.
+.env
+*.env.local
+*.secret
+secrets.toml
+credentials.json
+
+# Local runtime data (message database, icon/sound cache) if pointed at the repo
+*.db
+*.db-journal
+*.sqlite
+
+# Python (helper scripts)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Logs and temporary files
+*.log
+*.tmp

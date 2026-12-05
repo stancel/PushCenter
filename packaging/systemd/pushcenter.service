@@ -1,0 +1,21 @@
+# PushCenter – Desktop Push Notifications (systemd user unit)
+# Install:  cp packaging/systemd/pushcenter.service ~/.config/systemd/user/
+#           systemctl --user daemon-reload
+#           systemctl --user enable --now pushcenter.service
+#
+# Draft: the --background flag does not exist yet (see TODO.rst).
+
+[Unit]
+Description=PushCenter – Desktop Push Notifications (unofficial Pushover Open Client)
+Documentation=https://github.com/stancel/PushCenter
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.cargo/bin/pushcenter --background
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target
