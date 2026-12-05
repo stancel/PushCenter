@@ -151,26 +151,48 @@ Components
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 70
+   :widths: 30 15 55
 
-   * - Module (planned)
+   * - Module
+     - Status
      - Responsibility
-   * - ``core::api``
-     - HTTPS client for login, device registration, message download,
-       delete-up-to-id, receipt acknowledgement, icon download.
-       ``reqwest`` with rustls.
-   * - ``core::push``
-     - WebSocket session on ``tokio-tungstenite``: login frame, frame
-       handling, reconnect with backoff.
-   * - ``core::store``
-     - SQLite (``rusqlite``) history: messages, read state, app icons.
-   * - ``core::secrets``
-     - Session secret and device id in the Secret Service keyring
-       (``oo7``, which also works through the Flatpak portal).
-   * - ``app``
+   * - ``pushcenter-core::api``
+     - built
+     - HTTPS client (``reqwest`` + rustls with system roots): login with
+       2FA, device registration, message download, delete-through-id,
+       receipt acknowledgement, icon download. Maps ``status: 0``
+       replies to ``Error::Api`` and dead sessions to
+       ``Error::SessionInvalid``.
+   * - ``pushcenter-core::push``
+     - built
+     - WebSocket (``tokio-tungstenite`` + rustls): sends the login line,
+       turns frames into ``NewMessages`` / ``Ended(reason)``, collapses
+       repeated ``!``, keep-alive watchdog (150 s).
+   * - ``pushcenter-core::store``
+     - built
+     - SQLite (``rusqlite``, bundled) history: idempotent insert, list
+       with unread/app/search filters, read state, mark-all-read,
+       pending emergency acks, per-app summary, prune.
+   * - ``pushcenter-core::secrets``
+     - built
+     - ``CredentialStore`` trait; ``KeyringStore`` (``oo7``, Secret
+       Service or Flatpak portal) and ``MemoryStore`` for tests.
+   * - ``pushcenter-core::engine``
+     - built
+     - Catch-up, listen, sync, reconnect with exponential backoff and
+       jitter (5 s to 5 min); reports ``EngineEvent`` on a channel and
+       returns a ``StopReason`` when the user must act.
+   * - ``pushcenter`` (CLI)
+     - built
+     - ``login``, ``logout``, ``status``, ``listen``, ``sync``,
+       ``list``, ``apps``, ``show``, ``read``, ``unread``, ``ack``.
+   * - ``pushcenter`` (GTK app)
+     - next
      - GTK4 + libadwaita UI (``gtk4``, ``libadwaita`` crates, features
        capped at GTK 4.14 / libadwaita 1.5), notifications, actions.
-   * - ``tray``
+       Needs ``libgtk-4-dev`` and ``libadwaita-1-dev`` installed.
+   * - tray
+     - next
      - StatusNotifierItem via ``ksni`` (pure D-Bus, no GTK3).
 
 Background networking runs on a Tokio runtime in its own thread and talks
@@ -189,7 +211,7 @@ Deployment Layout
      - Repo Path
      - Deployed Path
    * - ``pushcenter`` binary
-     - ``src/``
+     - ``crates/pushcenter/``
      - ``~/.cargo/bin/pushcenter``
    * - Desktop entry
      - ``packaging/desktop/``
@@ -229,8 +251,8 @@ Data Flow
 
 #. Start: read secret and device id from the keyring. If missing, show
    setup.
-#. Catch-up: ``GET messages.json``, store everything as already
-   notified (no popup storm), then
+#. Catch-up: ``GET messages.json``, store everything as unread but
+   report it as ``CaughtUp`` so the UI raises no popup storm, then
    ``POST devices/<id>/update_highest_message.json`` with the highest id.
 #. Connect ``wss://client.pushover.net/push`` and send
    ``login:<device id>:<secret>\n``.
@@ -242,8 +264,52 @@ Data Flow
 #. User actions change local state only, except **Acknowledge**, which
    calls ``receipts/<receipt>/acknowledge.json``.
 
-All HTTP calls send ``User-Agent: PushCenter/<version> (Linux)`` and
-back off before retrying, per Pushover's API guidelines.
+All HTTP calls send ``User-Agent: PushCenter/<version> (unofficial
+Pushover Open Client; Linux; +<repo url>)`` and back off before retrying,
+per Pushover's API guidelines.
+
+.. _pushcenter-architecture-errors:
+
+Error Handling
+======================================================================
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Condition
+     - Engine behaviour
+   * - Network failure, timeout, HTTP 5xx or 429
+     - Retry with backoff; ``Disconnected`` event; resync after
+       reconnecting so nothing sent meanwhile is missed.
+   * - Socket closed, keep-alive timeout
+     - Same as above.
+   * - ``R`` frame
+     - Reconnect after 1 s, then resync.
+   * - Dead session (HTTP 401/403, ``"secret": "invalid"``, or an error
+       naming an invalid secret/device)
+     - Stop with ``StopReason::SessionInvalid``.
+   * - ``E`` frame
+     - Stop with ``StopReason::PermanentError``.
+   * - ``A`` frame
+     - Stop with ``StopReason::LoggedInElsewhere``.
+   * - Database error, other 4xx
+     - Stop with ``StopReason::Fatal``.
+
+Observed from the live API (2026-12-05) with a fake session: both
+``messages.json`` and ``update_highest_message.json`` answer HTTP 403
+with ``{"secret":"invalid","errors":["secret is invalid"],"status":0}``,
+and the WebSocket ends a fake login at once. ``tests/live.rs`` checks
+this and is run by hand (``--ignored``).
+
+Secrets never reach logs or error text: ``reqwest`` errors are stripped
+of their URL (it carries ``secret=`` in the query), API errors keep only
+Pushover's ``errors`` strings, and ``Session``'s ``Debug`` output is
+redacted. Tests assert all three.
+
+The CLI exits with status 2 when the engine stops for a reason the user
+must fix; the systemd unit sets ``RestartPreventExitStatus=2`` so it does
+not restart-loop on it.
 
 .. _pushcenter-architecture-limits:
 

@@ -15,8 +15,10 @@ without reaching for your phone.
    <https://pushover.net/clients/desktop>`_ to use it; create an account
    and buy a licence at https://pushover.net/.
 
-**Status:** early scaffold. The design is written down; the client is
-not usable yet. See ``TODO.rst``.
+**Status:** the networking core and a command-line client work: you can
+sign in, receive messages in real time, and read, search and acknowledge
+them in a terminal. The desktop window, tray icon and popups are next.
+See ``TODO.rst``.
 
 .. _pushcenter-overview:
 
@@ -69,8 +71,12 @@ Key Scripts
    * - Component
      - Purpose
    * - ``pushcenter``
-     - The client: history window, tray icon, desktop notifications and
-       the background listener (scaffold only so far)
+     - The client. Today a command-line tool (``login``, ``listen``,
+       ``list``, ``show``, ``read``, ``ack`` ...); the desktop window,
+       tray icon and notifications come next
+   * - ``pushcenter-core``
+     - Library crate: Pushover API client, real-time WebSocket listener,
+       SQLite history, keyring storage and the reconnecting engine
    * - ``packaging/systemd/pushcenter.service``
      - systemd user unit that starts PushCenter with your desktop session
    * - ``packaging/desktop/io.github.stancel.PushCenter.desktop``
@@ -85,14 +91,15 @@ Build from source with a current stable Rust toolchain:
 
 .. code-block:: bash
 
-   cargo install --path .
+   cargo install --path crates/pushcenter
    cp packaging/desktop/io.github.stancel.PushCenter.desktop \
       ~/.local/share/applications/
    cp packaging/systemd/pushcenter.service ~/.config/systemd/user/
    systemctl --user daemon-reload
    systemctl --user enable --now pushcenter.service
 
-Packaged builds (``.deb``, Flatpak) are planned.
+Run ``pushcenter login`` once before enabling the service. Packaged
+builds (``.deb``, Flatpak) are planned.
 
 .. _pushcenter-key-commands:
 
@@ -101,12 +108,25 @@ Key Commands
 
 .. code-block:: bash
 
-   cargo build                                  # build
-   cargo test                                   # tests
-   cargo clippy --all-targets -- -D warnings    # lint
-   cargo run -- --help                          # run
-   systemctl --user status pushcenter.service   # service status
-   journalctl --user -u pushcenter.service -f   # logs
+   pushcenter login            # sign in, register this computer
+   pushcenter listen           # stay connected, print arrivals
+   pushcenter list --unread    # unread messages, newest first
+   pushcenter show ID          # full message (marks it read)
+   pushcenter read --all       # mark everything read
+   pushcenter ack ID           # acknowledge an emergency message
+   pushcenter status           # sign-in state and unread count
+   pushcenter logout           # forget the session on this computer
+
+Development:
+
+.. code-block:: bash
+
+   cargo build
+   cargo test                                   # mock servers, offline
+   cargo test -p pushcenter-core --test live -- --ignored   # real servers, fake session
+   cargo clippy --all-targets -- -D warnings
+   systemctl --user status pushcenter.service
+   journalctl --user -u pushcenter.service -f
 
 .. _pushcenter-file-structure:
 
@@ -116,15 +136,19 @@ File Structure
 .. code-block:: text
 
    PushCenter/
-   ├── Cargo.toml
+   ├── Cargo.toml              # workspace
    ├── LICENSE                 # GPL-3.0
    ├── README.rst
    ├── CHANGELOG.rst
    ├── TODO.rst
    ├── CLAUDE.md               # notes for Claude Code sessions
    ├── .gitignore
-   ├── src/
-   │   └── main.rs
+   ├── crates/
+   │   ├── pushcenter-core/    # library: api, push, store, secrets, engine
+   │   │   ├── src/
+   │   │   └── tests/          # api.rs, engine.rs (mock), live.rs (ignored)
+   │   └── pushcenter/         # binary: CLI now, GTK UI next
+   │       └── src/main.rs
    ├── packaging/
    │   ├── desktop/io.github.stancel.PushCenter.desktop
    │   └── systemd/pushcenter.service

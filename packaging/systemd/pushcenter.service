@@ -3,7 +3,9 @@
 #           systemctl --user daemon-reload
 #           systemctl --user enable --now pushcenter.service
 #
-# Draft: the --background flag does not exist yet (see TODO.rst).
+# Until the desktop UI exists this records history and logs arrivals to
+# the journal; it raises no popups yet. Exit code 2 means the user must
+# sign in again, so it is not restarted for that.
 
 [Unit]
 Description=PushCenter – Desktop Push Notifications (unofficial Pushover Open Client)
@@ -13,8 +15,9 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.cargo/bin/pushcenter --background
+ExecStart=%h/.cargo/bin/pushcenter listen
 Restart=on-failure
+RestartPreventExitStatus=2
 RestartSec=10
 
 [Install]

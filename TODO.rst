@@ -27,25 +27,23 @@ Verify the Read-Sync Question First
 Core Client (No UI)
 ----------------------------------------------------------------------
 
-- Split into a workspace: ``pushcenter-core`` (API, WebSocket, store)
-  and ``pushcenter`` (GTK app)
-- Login with email, password and 2FA (``users/login.json``, HTTP 412
-  means a 2FA code is needed); register device (``os=O``)
-- Store the session secret and device id in the Secret Service keyring;
-  never on disk, never in logs
-- Download, persist and delete messages
-  (``messages.json``, ``update_highest_message.json``)
-- WebSocket listener: handle ``#``, ``!``, ``R``, ``E``, ``A`` frames;
-  reconnect with backoff only on drop and ``R``
-- Emergency acknowledgement (``receipts/<receipt>/acknowledge.json``)
-- Send a descriptive ``User-Agent`` on every request
-- Unit tests with recorded, scrubbed API fixtures (no real data)
+Done 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
+
+- Brad: run ``pushcenter login`` and ``pushcenter listen`` against his
+  account; confirm real messages, ``R`` handling, and an emergency
+  ``ack`` end to end
+- Learn Pushover's real keep-alive interval from a live session and tune
+  ``DEFAULT_KEEPALIVE_TIMEOUT`` (150 s)
+- Icon cache in ``$XDG_CACHE_HOME/pushcenter/icons`` (API call exists)
+- History retention setting using ``Store::prune_before``
 
 .. _pushcenter-todo-high-ui:
 
 Desktop UI
 ----------------------------------------------------------------------
 
+- Install ``libgtk-4-dev`` and ``libadwaita-1-dev`` on Cybertron
+  (not present yet; needs sudo)
 - Desktop notifications with actions (Open, Open link, Mark read)
 - Tray icon with unread count and menu (StatusNotifierItem)
 - GTK4 + libadwaita history window: app sidebar, message list, detail

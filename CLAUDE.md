@@ -15,8 +15,10 @@ messages read (and acknowledge emergency-priority ones) from the keyboard.
 
 Artifacts produced:
 
-- A Rust binary, `pushcenter` (GTK4 + libadwaita window, tray icon, background
-  listener).
+- A Cargo workspace: `crates/pushcenter-core` (library: API client,
+  WebSocket listener, SQLite history, keyring, reconnecting engine) and
+  `crates/pushcenter` (binary: a CLI today; GTK4 + libadwaita window and tray
+  next, on the same core).
 - A systemd **user** unit and an XDG `.desktop` file under `packaging/`.
 
 ### Hard constraints — read before changing names, branding or storage
@@ -37,6 +39,10 @@ Artifacts produced:
   sync via `umid`, but documents no endpoint for it. Only emergency-priority
   acknowledgements sync across devices. Do not promise phone-side dismissal
   unless that is verified (TODO item).
+- **Tests never use real credentials.** Unit/integration tests run against
+  wiremock and a local WebSocket server. `tests/live.rs` (ignored by default)
+  hits real Pushover with an obviously fake session only. Never call
+  `pushcenter login` or `KeyringStore::save/clear` on Brad's behalf.
 - Using an Open Client device requires a Pushover for Desktop licence (one-time
   purchase, 30-day trial after device activation).
 
@@ -57,14 +63,15 @@ API reference: <https://pushover.net/api/client>
 
 | Script | Purpose | Repo Path | Deployed Path |
 |--------|---------|-----------|---------------|
-| `pushcenter` | The client binary: window, tray, notifications, background listener | `src/main.rs` (scaffold only so far) | `~/.cargo/bin/pushcenter` (via `cargo install --path .`) |
+| `pushcenter` | Client binary. CLI now: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack`. GTK UI next | `crates/pushcenter/src/main.rs` | `~/.cargo/bin/pushcenter` (via `cargo install --path crates/pushcenter`) |
+| `pushcenter-core` | Library: `api`, `push`, `store`, `secrets`, `engine`, `backoff`, `model`, `error` | `crates/pushcenter-core/src/` | (linked into the binary) |
 | `io.github.stancel.PushCenter.desktop` | App launcher entry | `packaging/desktop/` | `~/.local/share/applications/` |
 
 ## Systemd Units
 
 | Unit File | Deployed Path | Status Command |
 |-----------|---------------|----------------|
-| `pushcenter.service` (user unit, draft) | `~/.config/systemd/user/pushcenter.service` | `systemctl --user status pushcenter.service` |
+| `pushcenter.service` (user unit; runs `pushcenter listen`, exit 2 = needs sign-in, not restarted) | `~/.config/systemd/user/pushcenter.service` | `systemctl --user status pushcenter.service` |
 
 ## Key Commands
 
@@ -73,18 +80,22 @@ cd ~/DevOps-Personal/Internal-Tools/PushCenter
 
 # Build, test, lint
 cargo build
-cargo test
+cargo test                       # offline: wiremock + local WebSocket server
+cargo test -p pushcenter-core --test live -- --ignored   # real Pushover, fake session
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 
-# Run
-cargo run -- --help
+# Run (Brad does `login` himself: it needs his password and starts the
+# Pushover for Desktop trial on a new device — never run it for him)
+cargo run -q -- status
+cargo run -q -- listen
+cargo run -q -- list --unread
 
 # Lint docs
 rstcheck --report-level warning *.rst docs/*.rst
 
-# Deploy (once the client exists)
-cargo install --path .
+# Deploy
+cargo install --path crates/pushcenter
 cp packaging/desktop/io.github.stancel.PushCenter.desktop ~/.local/share/applications/
 cp packaging/systemd/pushcenter.service ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now pushcenter.service
@@ -97,6 +108,12 @@ git status
 git log --oneline -10
 rstcheck --report-level warning *.rst docs/*.rst
 ls -la
+
+# Point the CLI at a scratch database instead of the real history
+pushcenter --db /tmp/pc-test.db status
+
+# Verbose engine logs
+RUST_LOG=pushcenter_core=debug pushcenter listen
 
 # Service and logs
 systemctl --user status pushcenter.service

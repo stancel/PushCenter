@@ -1,12 +1,9 @@
-[package]
-name = "pushcenter"
+[workspace]
+resolver = "3"
+members = ["crates/pushcenter-core", "crates/pushcenter"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-description = "PushCenter – Desktop Push Notifications. An unofficial Pushover Open Client for the Linux desktop."
 license = "GPL-3.0-or-later"
 repository = "https://github.com/stancel/PushCenter"
-readme = "README.rst"
-keywords = ["notifications", "desktop", "linux", "gtk", "push"]
-categories = ["gui"]
-
-[dependencies]
