@@ -70,7 +70,7 @@
           <a class="button" id="primary-download" href="https://github.com/stancel/PushCenter/releases/latest">Download for Linux</a>
           <a class="quiet-link" href="#download">All downloads and install steps</a>
         </div>
-        <p class="fineprint" id="primary-detail">Free software for Ubuntu, Debian and Fedora. Version <span data-version>0.1.0</span>.</p>
+        <p class="fineprint" id="primary-detail">Free software for Ubuntu, Debian, Fedora and other Linux via Flatpak. Version <span data-version>0.1.1</span>.</p>
       </div>
 
       <div class="toasts" role="img" aria-label="Three example notifications arriving: a backup that finished, a disk usage warning, and an emergency alert with an Acknowledge button.">
@@ -173,7 +173,7 @@
     <section class="downloads" id="download" aria-labelledby="download-heading">
       <div class="wrap">
         <h2 id="download-heading">Download</h2>
-        <p class="section-lede">Version <span data-version>0.1.0</span>. <a data-asset="release" href="https://github.com/stancel/PushCenter/releases/latest">Release notes</a> and <a data-asset="sums" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/SHA256SUMS">SHA-256 checksums</a>.</p>
+        <p class="section-lede">Version <span data-version>0.1.1</span>. <a data-asset="release" href="https://github.com/stancel/PushCenter/releases/latest">Release notes</a> and <a data-asset="sums" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/SHA256SUMS">SHA-256 checksums</a>.</p>
 
         <div class="dl-list">
           <div class="dl-row" id="dl-deb">
@@ -182,8 +182,8 @@
               <p>Ubuntu 24.04 or newer, Debian 13 or newer</p>
             </div>
             <div class="dl-how">
-              <a class="button button-solid" data-asset="deb" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/pushcenter_0.1.0-1_amd64.deb">Download .deb</a>
-              <div class="cmd"><code data-cmd="deb">sudo apt install ./pushcenter_0.1.0-1_amd64.deb</code><button type="button" class="copy">Copy</button></div>
+              <a class="button button-solid" data-asset="deb" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/pushcenter_0.1.1-1_amd64.deb">Download .deb</a>
+              <div class="cmd"><code data-cmd="deb">sudo apt install ./pushcenter_0.1.1-1_amd64.deb</code><button type="button" class="copy">Copy</button></div>
             </div>
           </div>
           <div class="dl-row" id="dl-rpm">
@@ -192,8 +192,19 @@
               <p>Fedora 42 or newer</p>
             </div>
             <div class="dl-how">
-              <a class="button button-solid" data-asset="rpm" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/pushcenter-0.1.0-1.x86_64.rpm">Download .rpm</a>
-              <div class="cmd"><code data-cmd="rpm">sudo dnf install ./pushcenter-0.1.0-1.x86_64.rpm</code><button type="button" class="copy">Copy</button></div>
+              <a class="button button-solid" data-asset="rpm" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/pushcenter-0.1.1-1.x86_64.rpm">Download .rpm</a>
+              <div class="cmd"><code data-cmd="rpm">sudo dnf install ./pushcenter-0.1.1-1.x86_64.rpm</code><button type="button" class="copy">Copy</button></div>
+            </div>
+          </div>
+          <div class="dl-row" id="dl-flatpak">
+            <div class="dl-what">
+              <h3>Other Linux (Flatpak)</h3>
+              <p>Any distribution with Flatpak installed</p>
+            </div>
+            <div class="dl-how">
+              <a class="button button-outline" data-asset="flatpak" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/PushCenter-0.1.1-x86_64.flatpak">Download .flatpak</a>
+              <div class="cmd"><code data-cmd="flatpak">flatpak install ./PushCenter-0.1.1-x86_64.flatpak</code><button type="button" class="copy">Copy</button></div>
+              <p class="note">The GNOME runtime comes from Flathub on first install. The Flatpak keeps its own sign-in and history, separate from the .deb or .rpm.</p>
             </div>
           </div>
           <div class="dl-row" id="dl-windows">
@@ -202,8 +213,8 @@
               <p>Windows 10 or 11, 64-bit</p>
             </div>
             <div class="dl-how">
-              <a class="button button-outline" data-asset="win" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/PushCenter-0.1.0-windows-x64-setup.exe">Download installer</a>
-              <p class="note">Not code-signed, so Windows SmartScreen will warn. A <a data-asset="winzip" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/PushCenter-0.1.0-windows-x64-portable.zip">portable .zip</a> is also available.</p>
+              <a class="button button-outline" data-asset="win" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/PushCenter-0.1.1-windows-x64-setup.exe">Download installer</a>
+              <p class="note">Not code-signed, so Windows SmartScreen will warn. A <a data-asset="winzip" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/PushCenter-0.1.1-windows-x64-portable.zip">portable .zip</a> is also available.</p>
             </div>
           </div>
           <div class="dl-row" id="dl-macos">
@@ -212,7 +223,7 @@
               <p>macOS 13 or newer on Apple silicon</p>
             </div>
             <div class="dl-how">
-              <a class="button button-outline" data-asset="dmg" href="https://github.com/stancel/PushCenter/releases/download/v0.1.0/PushCenter-0.1.0-macos-arm64.dmg">Download .dmg</a>
+              <a class="button button-outline" data-asset="dmg" href="https://github.com/stancel/PushCenter/releases/download/v0.1.1/PushCenter-0.1.1-macos-arm64.dmg">Download .dmg</a>
               <p class="note">Not notarized: the first time, right-click PushCenter and choose Open.</p>
             </div>
           </div>

@@ -4,6 +4,24 @@
 Changelog
 ######################################################################
 
+.. _pushcenter-changelog-2026-12-06:
+
+2026-12-06
+======================================================================
+
+.. _pushcenter-changelog-2026-12-06-site-flatpak:
+
+Website: Flatpak download
+----------------------------------------------------------------------
+
+- ``site/index.html``: new "Other Linux (Flatpak)" download row with
+  the ``flatpak install`` command and a note that the runtime comes
+  from Flathub and the Flatpak keeps its own sign-in and history
+- ``site/main.js``: fills in the newest ``.flatpak`` link and command
+  from the latest release; the hero text mentions Flatpak
+- Built-in fallback links (used without JavaScript or when the GitHub
+  API is unreachable) now point at v0.1.1 instead of v0.1.0
+
 .. _pushcenter-changelog-2026-12-05:
 
 2026-12-05

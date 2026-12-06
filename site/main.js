@@ -1,6 +1,6 @@
 // PushCenter website. GPL-3.0-or-later.
 // Progressive enhancement only: the page works without this script, using
-// the v0.1.0 links written into the HTML.
+// the v0.1.1 links written into the HTML.
 
 const REPO = "stancel/PushCenter";
 
@@ -10,6 +10,7 @@ const ASSETS = {
   win: /-windows-x64-setup\.exe$/,
   winzip: /-windows-x64-portable\.zip$/,
   dmg: /-macos-arm64\.dmg$/,
+  flatpak: /-x86_64\.flatpak$/,
   sums: /^SHA256SUMS$/,
 };
 
@@ -29,7 +30,7 @@ function setPrimary(links) {
   const version = document.querySelector("[data-version]").textContent;
   const os = detectOs();
   const choices = {
-    linux: ["deb", "Download for Ubuntu and Debian", `Version ${version}, .deb package. Fedora, Windows and macOS builds are below.`, "dl-deb"],
+    linux: ["deb", "Download for Ubuntu and Debian", `Version ${version}, .deb package. Fedora, Flatpak, Windows and macOS builds are below.`, "dl-deb"],
     fedora: ["rpm", "Download for Fedora", `Version ${version}, .rpm package.`, "dl-rpm"],
     windows: ["win", "Download for Windows", `Version ${version}. The Windows build is experimental and not code-signed.`, "dl-windows"],
     macos: ["dmg", "Download for macOS", `Version ${version}, Apple silicon. The macOS build is experimental and not notarized.`, "dl-macos"],
@@ -66,6 +67,7 @@ async function loadLatest() {
       }
       if (ASSETS.deb.test(asset.name)) setCommand("deb", `sudo apt install ./${asset.name}`);
       if (ASSETS.rpm.test(asset.name)) setCommand("rpm", `sudo dnf install ./${asset.name}`);
+      if (ASSETS.flatpak.test(asset.name)) setCommand("flatpak", `flatpak install ./${asset.name}`);
     }
     document.querySelectorAll("[data-asset]").forEach((a) => {
       if (links[a.dataset.asset]) a.href = links[a.dataset.asset];
