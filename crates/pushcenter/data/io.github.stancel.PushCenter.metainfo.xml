@@ -49,6 +49,11 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-05">
+      <description>
+        <p>Runs in the Flatpak sandbox: the panel icon and Start at Login now work there. New Flatpak bundle and AUR package.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-05">
       <description>
         <p>First release: desktop notifications, searchable history, emergency acknowledgement, panel icon and Start at Login.</p>

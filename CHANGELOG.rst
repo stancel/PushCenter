@@ -9,6 +9,16 @@ Changelog
 2026-12-05
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-05-v0-1-1:
+
+Release 0.1.1
+----------------------------------------------------------------------
+
+- Version 0.1.1: the Flatpak sandbox support, Flatpak bundle, AUR
+  package and metainfo additions below; released with a ``.flatpak``
+  alongside the ``.deb``, ``.rpm``, Windows and macOS builds
+- Submitted to Flathub
+
 .. _pushcenter-changelog-2026-12-05-flatpak:
 
 Flatpak
