@@ -4,9 +4,13 @@
 PushCenter – Desktop Push Notifications
 ######################################################################
 
-.. image:: images/PushCenter-icon.svg
-   :width: 128
-   :alt: PushCenter icon
+.. image:: images/PushCenter-logo.svg#gh-light-mode-only
+   :width: 400
+   :alt: PushCenter
+
+.. image:: images/PushCenter-logo2.svg#gh-dark-mode-only
+   :width: 400
+   :alt: PushCenter
 
 .. image:: https://github.com/stancel/PushCenter/actions/workflows/ci.yml/badge.svg
    :target: https://github.com/stancel/PushCenter/actions/workflows/ci.yml

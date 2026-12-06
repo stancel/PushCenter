@@ -9,6 +9,17 @@ Changelog
 2026-12-06
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-06-readme-logo:
+
+README logo
+----------------------------------------------------------------------
+
+- ``README.rst`` shows the PushCenter wordmark instead of the icon:
+  ``images/PushCenter-logo.svg`` in GitHub's light theme and
+  ``images/PushCenter-logo2.svg`` (white "Push") in the dark theme,
+  using GitHub's ``#gh-light-mode-only`` / ``#gh-dark-mode-only``
+  image fragments
+
 .. _pushcenter-changelog-2026-12-06-site-flatpak:
 
 Website: Flatpak download
