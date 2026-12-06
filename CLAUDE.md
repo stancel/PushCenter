@@ -48,6 +48,14 @@ Artifacts produced:
   impractical here (Flathub downloads ~250 KB/s); rely on the CI `flatpak`
   job. Under Flatpak the app uses the Background portal for Start at Login
   and registers the tray without a bus name (`config::in_flatpak()`).
+- AUR registration watcher (laptop, outside this repo):
+  `~/.local/share/aur-registration-watch/watch.sh` run by the user timer
+  `aur-registration-watch.timer`; log `watch.log` beside it. Reads Arch news +
+  aur-general feeds only (the register page serves scripts an anti-bot page),
+  one notification per new matching title, self-disables after 90 days.
+  Remove it once the AUR package is published:
+  `systemctl --user disable --now aur-registration-watch.timer` and delete the
+  two unit files and the folder.
 - AUR: `packaging/aur/PKGBUILD` (+ `.SRCINFO` from `makepkg --printsrcinfo`).
   Test in `archlinux:latest` as a non-root user; set a fast mirrorlist first
   (default geo mirror can crawl at ~150 KB/s from here). Keep

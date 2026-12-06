@@ -93,7 +93,11 @@ CI and package workflows built 2026-12-05. Remaining:
   until the project has a release history and real users
 - AUR: create the ``pushcenter`` package from ``packaging/aur/`` (needs
   Brad's AUR account and SSH key); bump ``pkgver``/``sha256sums`` and
-  ``.SRCINFO`` on each release
+  ``.SRCINFO`` on each release. AUR registration was paused on
+  2026-12-05; a daily watcher on brad-pf-laptop
+  (``~/.local/share/aur-registration-watch/``, user timer
+  ``aur-registration-watch.timer``) notifies Brad's phone when Arch news
+  or aur-general announces it reopened, and stops itself after 90 days
 - Secret-scanning step (gitleaks) on every push and PR
 
 .. _pushcenter-todo-medium-docs:
