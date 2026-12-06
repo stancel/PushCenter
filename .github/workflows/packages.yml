@@ -134,13 +134,15 @@ jobs:
           flatpak install -y --noninteractive flathub org.flatpak.Builder
           git config --global --add safe.directory "$PWD"
           tag="$(git describe --tags --abbrev=0 2>/dev/null || echo v${{ needs.version.outputs.version }})"
-          # The linter is sandboxed: keep its inputs in the workspace and
-          # grant it that folder.
+          # The linter is sandboxed: keep its inputs in the workspace, grant
+          # it that folder, and give it a private working dir (it creates a
+          # .flatpak-builder state dir there). The two "not mirrored"
+          # repo errors are expected outside Flathub's build service.
           mkdir -p _flatpak/flathub
           packaging/flatpak/flathub-manifest.sh "$tag" > _flatpak/flathub/io.github.stancel.PushCenter.yml
           cp packaging/flatpak/cargo-sources.json _flatpak/flathub/
           lint() {
-            flatpak run --filesystem="$GITHUB_WORKSPACE" --command=flatpak-builder-lint \
+            flatpak run --filesystem="$GITHUB_WORKSPACE" --cwd=/tmp --command=flatpak-builder-lint \
               org.flatpak.Builder "$@" || true
           }
           echo "== manifest (Flathub copy, $tag)"
