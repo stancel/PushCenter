@@ -14,9 +14,11 @@ High Priority
 Verify the Read-Sync Question First
 ----------------------------------------------------------------------
 
-- Ask Pushover support whether Open Clients can dismiss a message on
-  the user's other devices (the API docs mention ``umid`` for
-  "cross-device notification dismissal sync" but document no endpoint)
+- Pushover support asked (2026-12-05, with the branding and listing
+  questions) whether Open Clients can dismiss a message on the user's
+  other devices (the API docs mention ``umid`` for "cross-device
+  notification dismissal sync" but document no endpoint). Awaiting a
+  reply
 - If not possible, keep the README wording that "mark read" is local to
   this device; acknowledging emergency messages does sync
 - Buy or confirm a Pushover for Desktop licence for the Open Client
@@ -29,13 +31,13 @@ Core Client (No UI)
 
 Done 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
 
-- Brad: run ``pushcenter login`` and ``pushcenter listen`` against his
-  account; confirm real messages, ``R`` handling, and an emergency
+- ``pushcenter login`` and ``listen`` run against Brad's account
+  (2026-12-05). Still to confirm: ``R`` handling and an emergency
   ``ack`` end to end
 - Learn Pushover's real keep-alive interval from a live session and tune
   ``DEFAULT_KEEPALIVE_TIMEOUT`` (150 s)
-- Icon cache in ``$XDG_CACHE_HOME/pushcenter/icons`` (API call exists)
-- History retention setting using ``Store::prune_before``
+- History retention setting using ``Store::prune_before`` (the store
+  call exists; no setting or UI yet)
 
 .. _pushcenter-todo-high-ui:
 
@@ -44,10 +46,9 @@ Desktop UI
 
 Built 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
 
-- Brad: first real run on brad-pf-laptop. Stop ``pushcenter listen``
-  first, then ``cargo install --path crates/pushcenter`` and run
-  ``pushcenter``. Check: notifications appear (and their buttons work),
-  panel icon and count, emergency alert, *Start at Login*
+- Brad: in daily use on brad-pf-laptop from the v0.1.0 ``.deb`` with
+  *Start at Login* on (2026-12-05). Still to check: notification
+  buttons, panel icon and count, the emergency alert
 - Verify the panel icon's look on the real top bar (only drawn and
   tested off-screen so far)
 - Check notification click-through when the window is hidden
@@ -59,9 +60,9 @@ Built 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
 Deploy to Target Locations
 ----------------------------------------------------------------------
 
-- ``cargo install --path crates/pushcenter`` to ``~/.cargo/bin/pushcenter``
-  (launcher entry and icon are installed by the app on start)
-- Turn on *Start at Login* from the main menu
+- Done 2026-12-05: v0.1.0 ``.deb`` installed (``/usr/bin/pushcenter``),
+  *Start at Login* on
+- Upgrade to the v0.1.1 ``.deb`` (the laptop still has 0.1.0)
 - Run it for a week alongside the phone
 
 .. _pushcenter-todo-medium:
@@ -76,8 +77,9 @@ CI and Release
 
 CI and package workflows built 2026-12-05. Remaining:
 
-- Keep the website's version fallbacks (``site/index.html`` v0.1.0
-  links) current, or accept the API lookup as the source of truth
+- Keep the website's fallback download links (``site/index.html``,
+  now v0.1.1) current on each release; the page normally takes the
+  latest release from the GitHub API
 - Windows: verify on a real machine (notifications, keyring, installer,
   start at sign-in); notification-area icon; code signing
 - macOS: verify on a real Mac; menu-bar icon; Developer ID signing and
@@ -114,9 +116,11 @@ Complete Architecture Documentation
 Monitoring
 ----------------------------------------------------------------------
 
-- Show connection state in the tray (connected, reconnecting, signed
-  out) and in the window header
-- Notify once, locally, when the session is lost (``E`` or ``A`` frame)
+- Done: the panel icon shows connection state (connecting, connected,
+  offline, signed out) and the window shows a banner with *Sign In* or
+  *Reconnect* when the session stops
+- Send a desktop notification once when the session is lost (``E`` or
+  ``A`` frame), for when the window is hidden
 
 .. _pushcenter-todo-low:
 
@@ -131,8 +135,7 @@ Future Enhancements
 - Play the message's Pushover sound (cached), honour quiet hours
 - Rules: per-app mute, keyword highlight, auto-mark-read
 - Windows and macOS front ends (contributors welcome)
-- History retention setting and a Preferences dialog
-- Notification sound per Pushover ``sound`` (cached download)
+- A Preferences dialog (history retention, see above)
 
 .. _pushcenter-todo-low-writings:
 

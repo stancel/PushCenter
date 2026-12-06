@@ -40,6 +40,10 @@ Artifacts produced:
   Google needs Brad's Search Console (URL-prefix property
   `https://stancel.github.io/PushCenter/`, HTML-tag verification in
   `site/index.html`, then submit `sitemap.xml`).
+- Release checklist beyond the tag: bump `packaging/aur/PKGBUILD`
+  (`pkgver`, `sha256sums`, `.SRCINFO`) and the fallback v-links in
+  `site/index.html` (the page otherwise reads the latest release from the
+  GitHub API).
 - Flatpak: `packaging/flatpak/` (GNOME 51, offline cargo build). After any
   `Cargo.lock` change run `packaging/flatpak/cargo-sources.py` (our own
   stdlib script; the upstream flatpak-cargo-generator is NOT used) and commit
@@ -60,7 +64,9 @@ Artifacts produced:
   Test in `archlinux:latest` as a non-root user; set a fast mirrorlist first
   (default geo mirror can crawl at ~150 KB/s from here). Keep
   `options=('!lto' '!debug')`: makepkg C LTO breaks the aws-lc link.
-- Icon sources in `images/` (Brad's artwork). The app icon is
+- Icon sources in `images/` (Brad's artwork). `PushCenter-logo.svg` is the
+  README logo for GitHub's light theme, `PushCenter-logo2.svg` (white "Push")
+  for the dark theme, via `#gh-light-mode-only` / `#gh-dark-mode-only`. The app icon is
   `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
   `images/PushCenter-icon.svg`; PNGs are rendered at build time.
 
@@ -121,9 +127,9 @@ API reference: <https://pushover.net/api/client>
 
 | Script | Purpose | Repo Path | Deployed Path |
 |--------|---------|-----------|---------------|
-| `pushcenter` | No args: desktop app (`--hidden` for autostart, `--demo` for sample data). Subcommands: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack` | `crates/pushcenter/src/main.rs`, GUI in `crates/pushcenter/src/gui/` | `~/.cargo/bin/pushcenter` (via `cargo install --path crates/pushcenter`) |
+| `pushcenter` | No args: desktop app (`--hidden` for autostart, `--demo` for sample data). Subcommands: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack` | `crates/pushcenter/src/main.rs`, GUI in `crates/pushcenter/src/gui/` | `/usr/bin/pushcenter` on brad-pf-laptop (v0.1.0 `.deb`, running with Start at Login; v0.1.1 is released but not yet installed there). `cargo install` puts it in `~/.cargo/bin/` |
 | `pushcenter-core` | Library: `api`, `push`, `store`, `secrets`, `icons`, `engine`, `backoff`, `model`, `error` | `crates/pushcenter-core/src/` | (linked into the binary) |
-| `io.github.stancel.PushCenter.desktop` + `.svg` | Launcher entry and icon; written by the app on start | `crates/pushcenter/data/` | `~/.local/share/applications/`, `~/.local/share/icons/hicolor/scalable/apps/` |
+| `io.github.stancel.PushCenter.desktop` + `.svg` | Launcher entry and icon | `crates/pushcenter/data/` | Packages: `/usr/share/applications/`, `/usr/share/icons/hicolor/`. `cargo install` only: the app writes them to `~/.local/share/...` (skipped when a system entry exists) |
 | autostart entry | "Start at Login" menu toggle | generated in `gui/config.rs` | `~/.config/autostart/io.github.stancel.PushCenter.desktop` |
 
 ## Systemd Units
@@ -195,7 +201,9 @@ pushcenter --db /tmp/pc-test.db status
 RUST_LOG=pushcenter_core=debug,pushcenter=debug pushcenter
 
 # Notifications not appearing? GNOME needs the launcher entry with the app id
-ls ~/.local/share/applications/io.github.stancel.PushCenter.desktop
+ls /usr/share/applications/io.github.stancel.PushCenter.desktop \
+   ~/.local/share/applications/io.github.stancel.PushCenter.desktop
+dpkg -l pushcenter                    # installed package version
 # and GNOME Settings > Notifications > PushCenter must be enabled
 
 # Is the desktop app already running (single instance on the session bus)?

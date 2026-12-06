@@ -294,13 +294,17 @@ Deployment Layout
      - Deployed Path
    * - ``pushcenter`` binary
      - ``crates/pushcenter/``
-     - ``~/.cargo/bin/pushcenter``
-   * - Launcher entry (written by the app)
+     - ``/usr/bin/pushcenter`` (``.deb`` / ``.rpm`` / AUR), or
+       ``~/.cargo/bin/pushcenter`` (``cargo install``)
+   * - Launcher entry, metainfo and icons
      - ``crates/pushcenter/data/``
-     - ``~/.local/share/applications/io.github.stancel.PushCenter.desktop``
-   * - App icon (written by the app)
+     - ``/usr/share/applications/``, ``/usr/share/metainfo/``,
+       ``/usr/share/icons/hicolor/`` (packages)
+   * - Launcher entry and icon (``cargo install`` only; written by the
+       app, skipped when a system entry exists)
      - ``crates/pushcenter/data/``
-     - ``~/.local/share/icons/hicolor/scalable/apps/``
+     - ``~/.local/share/applications/``,
+       ``~/.local/share/icons/hicolor/scalable/apps/``
    * - Autostart entry (*Start at Login*)
      - generated
      - ``~/.config/autostart/io.github.stancel.PushCenter.desktop``

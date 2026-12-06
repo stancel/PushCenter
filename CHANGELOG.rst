@@ -9,6 +9,25 @@ Changelog
 2026-12-06
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-06-docs-sync:
+
+Documentation sync
+----------------------------------------------------------------------
+
+- ``TODO.rst``: marked done what is done (login and listen on Brad's
+  account, the ``.deb`` installed with *Start at Login*, the icon
+  cache, connection state in the panel icon and window banner, the
+  website fallback links); noted the Pushover support question as
+  sent; added upgrading the laptop to 0.1.1; removed duplicate items
+- ``CLAUDE.md`` and ``docs/architecture.rst``: the binary, launcher
+  entry and icons live under ``/usr`` when installed from a package,
+  not ``~/.cargo/bin`` and ``~/.local/share``; release checklist for
+  the AUR ``PKGBUILD`` and website fallback links; README logo notes
+- ``README.rst``: file tree lists ``build-site``, the AUR ``LICENSE``,
+  both logos and the sitemap; CI line mentions the
+  ``cargo-sources.json`` check; release steps include the AUR and
+  website bumps
+
 .. _pushcenter-changelog-2026-12-06-readme-logo:
 
 README logo
@@ -53,6 +72,9 @@ Release 0.1.1
 - AUR package updated to 0.1.1, with a 0BSD ``LICENSE`` for the
   packaging files and an obfuscated maintainer address, per the AUR
   submission guidelines; rebuilt and tested in clean Arch
+- AUR account registration is paused, so the package is not published
+  yet. A daily watcher on brad-pf-laptop (outside this repo; see
+  ``TODO.rst``) notifies Brad when Arch announces it has reopened
 
 .. _pushcenter-changelog-2026-12-05-flatpak:
 

@@ -245,7 +245,8 @@ GitHub Actions (``.github/workflows/``):
   GitHub Pages. ``packaging/scripts/build-site.sh`` assembles it locally
   into ``_site/``.
 - **CI** (every push and pull request): ``cargo fmt``, ``clippy``,
-  tests, and ``rstcheck`` on the docs.
+  tests, a check that ``packaging/flatpak/cargo-sources.json`` matches
+  ``Cargo.lock``, and ``rstcheck`` on the docs.
 - **Packages** (tag ``vX.Y.Z``, or *Run workflow* in the Actions tab):
   builds the ``.deb`` on Ubuntu 24.04, the ``.rpm`` in a Fedora 42
   container and the ``.flatpak`` in Flathub's GNOME 51 builder
@@ -257,7 +258,10 @@ GitHub Actions (``.github/workflows/``):
 To release: set ``version`` in the top-level ``Cargo.toml``, update
 ``CHANGELOG.rst`` and the release entry in
 ``crates/pushcenter/data/io.github.stancel.PushCenter.metainfo.xml``,
-commit, then ``git tag vX.Y.Z && git push origin vX.Y.Z``.
+commit, then ``git tag vX.Y.Z && git push origin vX.Y.Z``. After
+publishing the draft release, bump ``pkgver`` and ``sha256sums`` in
+``packaging/aur/PKGBUILD`` (and regenerate ``.SRCINFO``), and the
+fallback download links in ``site/index.html``.
 
 Flatpak and Flathub:
 
@@ -307,15 +311,16 @@ File Structure
    │           ├── main.rs     # CLI and entry point
    │           └── gui/        # mod (app), window, setup, tray, markup,
    │                           #   install, config, demo
-   ├── images/                 # icon (SVG, 1024 px PNG) and logo
+   ├── images/                 # icon (SVG, 1024 px PNG), light and dark logos
    ├── .github/workflows/      # ci.yml, packages.yml, pages.yml
-   ├── site/                   # website (HTML, CSS, JS, fonts)
+   ├── site/                   # website (HTML, CSS, JS, fonts, sitemap)
    ├── packaging/
-   │   ├── scripts/            # render-icons, build-deb, build-rpm, make-ico
+   │   ├── scripts/            # render-icons, build-deb, build-rpm,
+   │   │                       #   make-ico, build-site
    │   ├── windows/            # bundle.sh, pushcenter.iss (Inno Setup)
    │   ├── macos/              # bundle.sh (.app + .dmg)
    │   ├── flatpak/            # manifest, cargo-sources.{py,json}
-   │   ├── aur/                # PKGBUILD, .SRCINFO (Arch Linux)
+   │   ├── aur/                # PKGBUILD, .SRCINFO, LICENSE (Arch Linux)
    │   └── systemd/pushcenter.service
    ├── docs/
    │   ├── architecture.rst
