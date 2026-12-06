@@ -25,7 +25,9 @@ Website
 - README and the repository's Website field link to the site
 - Website footer: "Built by Brad Stancel" linking to
   https://bradstancel.com, plus ``rel="author"`` and schema.org
-  ``SoftwareApplication`` data naming the author
+  ``SoftwareApplication`` data naming the author, with stable ``@id``
+  values (``https://stancel.github.io/PushCenter/#software`` and
+  ``https://bradstancel.com/#person``, matching bradstancel.com)
 - Release notes link to the website: added to the published v0.1.0
   notes and to the template in ``packages.yml`` for future releases
 - v0.1.0 released (2026-12-05): ``.deb``, ``.rpm``, experimental
