@@ -1,0 +1,7 @@
+# Crawlers only read robots.txt at a host's root, and this site is served
+# from stancel.github.io/PushCenter/, so this file takes effect only if the
+# site moves to its own domain. Everything is allowed either way.
+User-agent: *
+Allow: /
+
+Sitemap: https://stancel.github.io/PushCenter/sitemap.xml

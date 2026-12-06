@@ -32,6 +32,14 @@ Artifacts produced:
   assembles it (copies the icon and screenshots in). Preview locally with
   `python3 -m http.server --directory _site`. Font is self-hosted
   (Atkinson Hyperlegible Next, OFL in `site/fonts/`): no third-party requests.
+- Search engines: `site/sitemap.xml` (build script fills `<lastmod>`);
+  `site/robots.txt` is ignored while the site lives under `/PushCenter/`
+  (crawlers read only host-root robots.txt). `site/<32-hex>.txt` is the
+  public IndexNow key; resubmit after big changes with
+  `curl -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json' -d '{"host":"stancel.github.io","key":"<key>","keyLocation":"https://stancel.github.io/PushCenter/<key>.txt","urlList":["https://stancel.github.io/PushCenter/"]}'`.
+  Google needs Brad's Search Console (URL-prefix property
+  `https://stancel.github.io/PushCenter/`, HTML-tag verification in
+  `site/index.html`, then submit `sitemap.xml`).
 - Icon sources in `images/` (Brad's artwork). The app icon is
   `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
   `images/PushCenter-icon.svg`; PNGs are rendered at build time.

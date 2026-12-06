@@ -28,6 +28,10 @@ Website
   ``SoftwareApplication`` data naming the author, with stable ``@id``
   values (``https://stancel.github.io/PushCenter/#software`` and
   ``https://bradstancel.com/#person``, matching bradstancel.com)
+- ``site/sitemap.xml`` (``<lastmod>`` set at build time from git),
+  ``site/robots.txt`` (inert under ``/PushCenter/``, ready for a custom
+  domain) and an IndexNow key file; site submitted to IndexNow (Bing and
+  partner engines)
 - Release notes link to the website: added to the published v0.1.0
   notes and to the template in ``packages.yml`` for future releases
 - v0.1.0 released (2026-12-05): ``.deb``, ``.rpm``, experimental
