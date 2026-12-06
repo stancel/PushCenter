@@ -9,6 +9,14 @@ Changelog
 2026-12-06
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-06-laptop-0-1-1:
+
+Laptop upgraded to 0.1.1
+----------------------------------------------------------------------
+
+- brad-pf-laptop now runs the v0.1.1 ``.deb`` (was 0.1.0); the
+  download was checked against the release's ``SHA256SUMS``
+
 .. _pushcenter-changelog-2026-12-06-docs-sync:
 
 Documentation sync

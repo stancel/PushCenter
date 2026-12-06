@@ -46,7 +46,7 @@ Desktop UI
 
 Built 2026-12-05 (see ``CHANGELOG.rst``). Remaining:
 
-- Brad: in daily use on brad-pf-laptop from the v0.1.0 ``.deb`` with
+- Brad: in daily use on brad-pf-laptop from the ``.deb`` with
   *Start at Login* on (2026-12-05). Still to check: notification
   buttons, panel icon and count, the emergency alert
 - Verify the panel icon's look on the real top bar (only drawn and
@@ -61,8 +61,7 @@ Deploy to Target Locations
 ----------------------------------------------------------------------
 
 - Done 2026-12-05: v0.1.0 ``.deb`` installed (``/usr/bin/pushcenter``),
-  *Start at Login* on
-- Upgrade to the v0.1.1 ``.deb`` (the laptop still has 0.1.0)
+  *Start at Login* on; upgraded to the v0.1.1 ``.deb`` on 2026-12-06
 - Run it for a week alongside the phone
 
 .. _pushcenter-todo-medium:

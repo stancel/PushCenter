@@ -127,7 +127,7 @@ API reference: <https://pushover.net/api/client>
 
 | Script | Purpose | Repo Path | Deployed Path |
 |--------|---------|-----------|---------------|
-| `pushcenter` | No args: desktop app (`--hidden` for autostart, `--demo` for sample data). Subcommands: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack` | `crates/pushcenter/src/main.rs`, GUI in `crates/pushcenter/src/gui/` | `/usr/bin/pushcenter` on brad-pf-laptop (v0.1.0 `.deb`, running with Start at Login; v0.1.1 is released but not yet installed there). `cargo install` puts it in `~/.cargo/bin/` |
+| `pushcenter` | No args: desktop app (`--hidden` for autostart, `--demo` for sample data). Subcommands: `login`, `logout`, `status`, `listen`, `sync`, `list`, `apps`, `show`, `read`, `unread`, `ack` | `crates/pushcenter/src/main.rs`, GUI in `crates/pushcenter/src/gui/` | `/usr/bin/pushcenter` on brad-pf-laptop (v0.1.1 `.deb` since 2026-12-06, Start at Login on). `cargo install` puts it in `~/.cargo/bin/` |
 | `pushcenter-core` | Library: `api`, `push`, `store`, `secrets`, `icons`, `engine`, `backoff`, `model`, `error` | `crates/pushcenter-core/src/` | (linked into the binary) |
 | `io.github.stancel.PushCenter.desktop` + `.svg` | Launcher entry and icon | `crates/pushcenter/data/` | Packages: `/usr/share/applications/`, `/usr/share/icons/hicolor/`. `cargo install` only: the app writes them to `~/.local/share/...` (skipped when a system entry exists) |
 | autostart entry | "Start at Login" menu toggle | generated in `gui/config.rs` | `~/.config/autostart/io.github.stancel.PushCenter.desktop` |
