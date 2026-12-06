@@ -47,3 +47,5 @@ venv/
 /dist/
 # Website build output (packaging/scripts/build-site.sh)
 /_site/
+# Flatpak build output (CI and local)
+/_flatpak/

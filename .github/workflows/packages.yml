@@ -114,11 +114,12 @@ jobs:
           flatpak install -y --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
           flatpak-builder --disable-rofiles-fuse --force-clean \
             --mirror-screenshots-url=https://dl.flathub.org/media/ \
-            --state-dir=/tmp/state --repo=/tmp/repo /tmp/app io.github.stancel.PushCenter.yml
+            --state-dir=/tmp/state --repo="$GITHUB_WORKSPACE/_flatpak/repo" /tmp/app \
+            io.github.stancel.PushCenter.yml
       - name: Bundle
         run: |
           mkdir -p dist
-          flatpak build-bundle /tmp/repo \
+          flatpak build-bundle _flatpak/repo \
             dist/PushCenter-${{ needs.version.outputs.version }}-x86_64.flatpak \
             io.github.stancel.PushCenter \
             --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
@@ -132,12 +133,19 @@ jobs:
           flatpak install -y --noninteractive flathub org.flatpak.Builder
           git config --global --add safe.directory "$PWD"
           tag="$(git describe --tags --abbrev=0 2>/dev/null || echo v${{ needs.version.outputs.version }})"
-          packaging/flatpak/flathub-manifest.sh "$tag" > /tmp/io.github.stancel.PushCenter.yml
-          cp packaging/flatpak/cargo-sources.json /tmp/
+          # The linter is sandboxed: keep its inputs in the workspace and
+          # grant it that folder.
+          mkdir -p _flatpak/flathub
+          packaging/flatpak/flathub-manifest.sh "$tag" > _flatpak/flathub/io.github.stancel.PushCenter.yml
+          cp packaging/flatpak/cargo-sources.json _flatpak/flathub/
+          lint() {
+            flatpak run --filesystem="$GITHUB_WORKSPACE" --command=flatpak-builder-lint \
+              org.flatpak.Builder "$@" || true
+          }
           echo "== manifest (Flathub copy, $tag)"
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest /tmp/io.github.stancel.PushCenter.yml || true
+          lint manifest "$GITHUB_WORKSPACE/_flatpak/flathub/io.github.stancel.PushCenter.yml"
           echo "== repo"
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo /tmp/repo || true
+          lint repo "$GITHUB_WORKSPACE/_flatpak/repo"
       - uses: actions/upload-artifact@v4
         with:
           name: flatpak
