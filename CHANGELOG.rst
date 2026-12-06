@@ -23,6 +23,8 @@ Website
 - Self-hosted Atkinson Hyperlegible Next font (SIL OFL), no third-party
   requests; light and dark colour schemes; reduced motion respected
 - README and the repository's Website field link to the site
+- Release notes link to the website: added to the published v0.1.0
+  notes and to the template in ``packages.yml`` for future releases
 - v0.1.0 released (2026-12-05): ``.deb``, ``.rpm``, experimental
   Windows installer and macOS ``.dmg``
 

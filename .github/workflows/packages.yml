@@ -202,6 +202,8 @@ jobs:
           | `PushCenter-*-macos-arm64.dmg` | macOS 13+ on Apple silicon — **experimental, untested, not notarized**; first launch: right-click > Open (if present) |
 
           Windows and macOS builds have no panel/menu-bar icon yet. Verify downloads against `SHA256SUMS`.
+
+          **Website:** https://stancel.github.io/PushCenter/ (features, screenshots and install steps)
           NOTES
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
             --draft --title "PushCenter ${TAG#v}" --notes-file notes.md
