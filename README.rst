@@ -15,6 +15,8 @@ PushCenter – Desktop Push Notifications
 Read, search and dismiss your push notifications on the Linux desktop,
 without reaching for your phone.
 
+**Website and downloads:** https://stancel.github.io/PushCenter/
+
 .. note::
 
    PushCenter is an **unofficial Pushover Open Client**. It is not
@@ -223,6 +225,10 @@ Packaging and Releases
 
 GitHub Actions (``.github/workflows/``):
 
+- **Website** (changes under ``site/``, ``images/`` or
+  ``docs/images/``): publishes https://stancel.github.io/PushCenter/ to
+  GitHub Pages. ``packaging/scripts/build-site.sh`` assembles it locally
+  into ``_site/``.
 - **CI** (every push and pull request): ``cargo fmt``, ``clippy``,
   tests, and ``rstcheck`` on the docs.
 - **Packages** (tag ``vX.Y.Z``, or *Run workflow* in the Actions tab):
@@ -270,7 +276,8 @@ File Structure
    │           └── gui/        # mod (app), window, setup, tray, markup,
    │                           #   install, config, demo
    ├── images/                 # icon (SVG, 1024 px PNG) and logo
-   ├── .github/workflows/      # ci.yml, packages.yml
+   ├── .github/workflows/      # ci.yml, packages.yml, pages.yml
+   ├── site/                   # website (HTML, CSS, JS, fonts)
    ├── packaging/
    │   ├── scripts/            # render-icons, build-deb, build-rpm, make-ico
    │   ├── windows/            # bundle.sh, pushcenter.iss (Inno Setup)

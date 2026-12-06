@@ -9,6 +9,23 @@ Changelog
 2026-12-05
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-05-website:
+
+Website
+----------------------------------------------------------------------
+
+- Project website in ``site/`` published to GitHub Pages at
+  https://stancel.github.io/PushCenter/ by ``.github/workflows/pages.yml``
+- Hero with animated example notifications; screenshot, features,
+  install caveats, per-platform downloads with copyable commands; reads
+  the latest release from the GitHub API and highlights the visitor's
+  platform, falling back to the v0.1.0 links
+- Self-hosted Atkinson Hyperlegible Next font (SIL OFL), no third-party
+  requests; light and dark colour schemes; reduced motion respected
+- README and the repository's Website field link to the site
+- v0.1.0 released (2026-12-05): ``.deb``, ``.rpm``, experimental
+  Windows installer and macOS ``.dmg``
+
 .. _pushcenter-changelog-2026-12-05-packaging:
 
 Packaging, CI and New Icon

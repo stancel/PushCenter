@@ -45,3 +45,5 @@ venv/
 /crates/pushcenter/data/generated/
 # Packaging output
 /dist/
+# Website build output (packaging/scripts/build-site.sh)
+/_site/

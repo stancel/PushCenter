@@ -27,6 +27,11 @@ Artifacts produced:
   Windows installer (MSYS2 UCRT64 + Inno Setup) and macOS `.dmg` (Homebrew +
   dylibbundler, ad-hoc signed). Tags `v*` create a **draft** release; never
   publish a release or push a tag without Brad's go-ahead.
+- Website `site/` → GitHub Pages https://stancel.github.io/PushCenter/ via
+  `.github/workflows/pages.yml`; `packaging/scripts/build-site.sh _site`
+  assembles it (copies the icon and screenshots in). Preview locally with
+  `python3 -m http.server --directory _site`. Font is self-hosted
+  (Atkinson Hyperlegible Next, OFL in `site/fonts/`): no third-party requests.
 - Icon sources in `images/` (Brad's artwork). The app icon is
   `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
   `images/PushCenter-icon.svg`; PNGs are rendered at build time.

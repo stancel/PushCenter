@@ -76,7 +76,8 @@ CI and Release
 
 CI and package workflows built 2026-12-05. Remaining:
 
-- First release: tag ``v0.1.0``, review the draft release, publish
+- Keep the website's version fallbacks (``site/index.html`` v0.1.0
+  links) current, or accept the API lookup as the source of truth
 - Windows: verify on a real machine (notifications, keyring, installer,
   start at sign-in); notification-area icon; code signing
 - macOS: verify on a real Mac; menu-bar icon; Developer ID signing and
