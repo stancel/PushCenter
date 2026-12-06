@@ -107,8 +107,12 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build
         working-directory: packaging/flatpak
+        # The image ships the GNOME 51 SDK. Updating it inside the container
+        # fails ("Invalid cross-device link"), so only add the Rust
+        # extension and let flatpak-builder use what is installed.
         run: |
-          flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+          flatpak install -y --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
+          flatpak-builder --disable-rofiles-fuse --force-clean \
             --mirror-screenshots-url=https://dl.flathub.org/media/ \
             --state-dir=/tmp/state --repo=/tmp/repo /tmp/app io.github.stancel.PushCenter.yml
       - name: Bundle
