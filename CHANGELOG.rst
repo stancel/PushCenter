@@ -17,7 +17,13 @@ Release 0.1.1
 - Version 0.1.1: the Flatpak sandbox support, Flatpak bundle, AUR
   package and metainfo additions below; released with a ``.flatpak``
   alongside the ``.deb``, ``.rpm``, Windows and macOS builds
-- Submitted to Flathub
+- Not submitted to Flathub: its policy forbids AI-generated manifests
+  and AI-opened submissions, requires disclosure of AI-generated code,
+  and generally rejects very new projects. Removed
+  ``flathub-manifest.sh`` and the Flathub lint step accordingly
+- AUR package updated to 0.1.1, with a 0BSD ``LICENSE`` for the
+  packaging files and an obfuscated maintainer address, per the AUR
+  submission guidelines; rebuilt and tested in clean Arch
 
 .. _pushcenter-changelog-2026-12-05-flatpak:
 
@@ -26,8 +32,7 @@ Flatpak
 
 - ``packaging/flatpak/``: manifest on the GNOME 51 runtime with an
   offline Cargo build; ``cargo-sources.py`` (standard library) writes
-  ``cargo-sources.json`` from ``Cargo.lock``; ``flathub-manifest.sh``
-  prints the Flathub copy pinned to a release tag and commit
+  ``cargo-sources.json`` from ``Cargo.lock``
 - Packages workflow builds, installs and runs a ``.flatpak`` bundle in
   Flathub's builder container and attaches it to releases; CI fails if
   ``cargo-sources.json`` is out of date with ``Cargo.lock``

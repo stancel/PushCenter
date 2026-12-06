@@ -1,8 +1,8 @@
 # Flatpak manifest for PushCenter – Desktop Push Notifications.
 #
-# This copy builds the current checkout (local and CI builds). The Flathub
-# copy is generated from it, pinned to a release tag, by
-# packaging/flatpak/flathub-manifest.sh.
+# Builds the current checkout into the .flatpak bundle attached to GitHub
+# releases. It is not a Flathub submission manifest: Flathub does not accept
+# AI-generated manifests (see TODO.rst).
 #
 # Build (with flatpak-builder and the GNOME 51 SDK installed, or in the
 # ghcr.io/flathub-infra/flatpak-github-actions:gnome-51 container):
@@ -49,7 +49,6 @@ modules:
       - install -Dm644 crates/pushcenter/data/io.github.stancel.PushCenter.svg
         -t /app/share/icons/hicolor/scalable/apps/
     sources:
-      # SOURCE-BEGIN (replaced by flathub-manifest.sh)
       - type: dir
         path: ../..
         skip:
@@ -58,5 +57,4 @@ modules:
           - _site
           - dist
           - target
-      # SOURCE-END
       - cargo-sources.json

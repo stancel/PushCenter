@@ -114,7 +114,6 @@ jobs:
           flatpak install -y --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
           mkdir -p "$GITHUB_WORKSPACE/_flatpak"
           flatpak-builder --disable-rofiles-fuse --force-clean \
-            --mirror-screenshots-url=https://dl.flathub.org/media/ \
             --state-dir=/tmp/state --repo="$GITHUB_WORKSPACE/_flatpak/repo" /tmp/app \
             io.github.stancel.PushCenter.yml
       - name: Bundle
@@ -128,27 +127,6 @@ jobs:
         run: |
           flatpak install -y --noninteractive --bundle dist/*.flatpak
           flatpak run io.github.stancel.PushCenter --version
-      - name: Flathub linter (informational)
-        continue-on-error: true
-        run: |
-          flatpak install -y --noninteractive flathub org.flatpak.Builder
-          git config --global --add safe.directory "$PWD"
-          tag="$(git describe --tags --abbrev=0 2>/dev/null || echo v${{ needs.version.outputs.version }})"
-          # The linter is sandboxed: keep its inputs in the workspace, grant
-          # it that folder, and give it a private working dir (it creates a
-          # .flatpak-builder state dir there). The two "not mirrored"
-          # repo errors are expected outside Flathub's build service.
-          mkdir -p _flatpak/flathub
-          packaging/flatpak/flathub-manifest.sh "$tag" > _flatpak/flathub/io.github.stancel.PushCenter.yml
-          cp packaging/flatpak/cargo-sources.json _flatpak/flathub/
-          lint() {
-            flatpak run --filesystem="$GITHUB_WORKSPACE" --cwd=/tmp --command=flatpak-builder-lint \
-              org.flatpak.Builder "$@" || true
-          }
-          echo "== manifest (Flathub copy, $tag)"
-          lint manifest "$GITHUB_WORKSPACE/_flatpak/flathub/io.github.stancel.PushCenter.yml"
-          echo "== repo"
-          lint repo "$GITHUB_WORKSPACE/_flatpak/repo"
       - uses: actions/upload-artifact@v4
         with:
           name: flatpak

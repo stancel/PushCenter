@@ -1,12 +1,13 @@
-# Maintainer: Brad Stancel <1058532+stancel@users.noreply.github.com>
+# Maintainer: Brad Stancel <1058532+stancel at users dot noreply dot github dot com>
 #
 # AUR package for PushCenter – Desktop Push Notifications, built from the
 # release source. Source of truth: packaging/aur/ in
 # https://github.com/stancel/PushCenter ; regenerate .SRCINFO with
-# `makepkg --printsrcinfo > .SRCINFO` after editing.
+# `makepkg --printsrcinfo > .SRCINFO` after editing. These packaging files
+# are licensed 0BSD (see LICENSE beside this file); PushCenter is GPL-3.0+.
 
 pkgname=pushcenter
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Desktop push notifications (unofficial Pushover Open Client)"
 arch=('x86_64' 'aarch64')
@@ -24,7 +25,7 @@ optdepends=(
   'gnome-shell-extension-appindicator: panel icon on GNOME'
 )
 source=("$pkgname-$pkgver.tar.gz::https://github.com/stancel/PushCenter/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('0a3dfd9fcf73dc71b3980830532bbbaeeac4d83a7b0ee441f8be8c42b3e8542a')
+sha256sums=('3b41568ddd56fad056f6db7ac324ed013313c517d498c3a0fc6fea2be6f2bc1b')
 
 _srcdir="PushCenter-$pkgver"
 

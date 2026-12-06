@@ -82,9 +82,15 @@ CI and package workflows built 2026-12-05. Remaining:
   start at sign-in); notification-area icon; code signing
 - macOS: verify on a real Mac; menu-bar icon; Developer ID signing and
   notarization (needs an Apple Developer account); Intel build
-- Flathub submission (manifest ready in ``packaging/flatpak/``): fork
-  ``flathub/flathub``, branch from ``new-pr``, add the output of
-  ``flathub-manifest.sh vX.Y.Z`` and ``cargo-sources.json``, open a PR
+- Flathub, only if wanted later and done by Brad by hand. Flathub's
+  Generative AI policy
+  (https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy)
+  forbids AI-generated or AI-assisted manifests (even disclosed) and
+  AI-opened or AI-automated submission PRs, and requires disclosing
+  AI-generated code with its extent; it also generally rejects projects
+  without meaningful history. Brad would write the Flathub manifest
+  himself, disclose that most of PushCenter is AI-generated, and wait
+  until the project has a release history and real users
 - AUR: create the ``pushcenter`` package from ``packaging/aur/`` (needs
   Brad's AUR account and SSH key); bump ``pkgver``/``sha256sums`` and
   ``.SRCINFO`` on each release

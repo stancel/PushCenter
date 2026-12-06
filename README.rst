@@ -152,8 +152,8 @@ Download a package from the `Releases page
    * - ``PushCenter-<version>-x86_64.flatpak``
      - Any Linux with Flatpak, including releases too old for the
        ``.deb`` (Ubuntu 22.04, Debian 12):
-       ``flatpak install ./PushCenter-*.flatpak``. Flathub listing to
-       follow.
+       ``flatpak install ./PushCenter-*.flatpak``. Not on Flathub (see
+       ``TODO.rst``).
    * - ``PushCenter-<version>-windows-x64-setup.exe``
      - Windows 10/11. **Experimental and untested**; unsigned, so
        SmartScreen will warn. Portable ``.zip`` also provided.
@@ -262,8 +262,9 @@ Flatpak and Flathub:
 - ``packaging/flatpak/cargo-sources.json`` lists every crate for the
   offline build. Regenerate it with ``packaging/flatpak/cargo-sources.py``
   whenever ``Cargo.lock`` changes; CI fails if it is stale.
-- ``packaging/flatpak/flathub-manifest.sh vX.Y.Z`` prints the Flathub
-  copy of the manifest, pinned to that release tag and commit.
+- Flathub: not submitted. Flathub's policy forbids AI-generated
+  manifests and AI-opened submissions and requires disclosure of
+  AI-generated code; this manifest is for the release bundle only.
 
 Arch Linux (AUR): ``packaging/aur/PKGBUILD`` builds ``pushcenter`` from
 the release source; ``packaging/aur/.SRCINFO`` is generated from it with
@@ -309,8 +310,7 @@ File Structure
    │   ├── scripts/            # render-icons, build-deb, build-rpm, make-ico
    │   ├── windows/            # bundle.sh, pushcenter.iss (Inno Setup)
    │   ├── macos/              # bundle.sh (.app + .dmg)
-   │   ├── flatpak/            # manifest, cargo-sources.{py,json},
-   │   │                       #   flathub-manifest.sh
+   │   ├── flatpak/            # manifest, cargo-sources.{py,json}
    │   ├── aur/                # PKGBUILD, .SRCINFO (Arch Linux)
    │   └── systemd/pushcenter.service
    ├── docs/

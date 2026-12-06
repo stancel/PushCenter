@@ -1,6 +1,6 @@
 pkgbase = pushcenter
 	pkgdesc = Desktop push notifications (unofficial Pushover Open Client)
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://stancel.github.io/PushCenter/
 	arch = x86_64
@@ -19,7 +19,7 @@ pkgbase = pushcenter
 	optdepends = gnome-shell-extension-appindicator: panel icon on GNOME
 	options = !lto
 	options = !debug
-	source = pushcenter-0.1.0.tar.gz::https://github.com/stancel/PushCenter/archive/refs/tags/v0.1.0.tar.gz
-	sha256sums = 0a3dfd9fcf73dc71b3980830532bbbaeeac4d83a7b0ee441f8be8c42b3e8542a
+	source = pushcenter-0.1.1.tar.gz::https://github.com/stancel/PushCenter/archive/refs/tags/v0.1.1.tar.gz
+	sha256sums = 3b41568ddd56fad056f6db7ac324ed013313c517d498c3a0fc6fea2be6f2bc1b
 
 pkgname = pushcenter

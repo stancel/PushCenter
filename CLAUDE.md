@@ -43,8 +43,8 @@ Artifacts produced:
 - Flatpak: `packaging/flatpak/` (GNOME 51, offline cargo build). After any
   `Cargo.lock` change run `packaging/flatpak/cargo-sources.py` (our own
   stdlib script; the upstream flatpak-cargo-generator is NOT used) and commit
-  `cargo-sources.json` — CI checks it. Flathub manifest:
-  `packaging/flatpak/flathub-manifest.sh vX.Y.Z`. Local Flatpak builds are
+  `cargo-sources.json` — CI checks it. No Flathub submission (see the
+  hard constraint above). Local Flatpak builds are
   impractical here (Flathub downloads ~250 KB/s); rely on the CI `flatpak`
   job. Under Flatpak the app uses the Background portal for Start at Login
   and registers the tray without a bus name (`config::in_flatpak()`).
@@ -87,6 +87,12 @@ Artifacts produced:
   git-ignored `.cargo/config.toml` sets `target-dir =
   "/var/tmp/cargo-target/pushcenter"`. Recreate it on a new checkout before
   building. Binaries: `/var/tmp/cargo-target/pushcenter/debug/pushcenter`.
+- **Never generate Flathub manifests or open, automate or reply to Flathub
+  submission PRs.** Flathub's Generative AI policy forbids it (manifests must
+  have no AI-generated or AI-assisted content, even disclosed) and their PR
+  template tells agents to refuse. Research and explanation only; Brad does
+  Flathub work by hand and must disclose AI-generated code. The in-repo
+  `packaging/flatpak/` manifest is for our own release bundle only.
 - Using an Open Client device requires a Pushover for Desktop licence (one-time
   purchase, 30-day trial after device activation).
 
