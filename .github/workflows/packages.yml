@@ -109,6 +109,7 @@ jobs:
         working-directory: packaging/flatpak
         run: |
           flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+            --mirror-screenshots-url=https://dl.flathub.org/media/ \
             --state-dir=/tmp/state --repo=/tmp/repo /tmp/app io.github.stancel.PushCenter.yml
       - name: Bundle
         run: |
@@ -121,6 +122,18 @@ jobs:
         run: |
           flatpak install -y --noninteractive --bundle dist/*.flatpak
           flatpak run io.github.stancel.PushCenter --version
+      - name: Flathub linter (informational)
+        continue-on-error: true
+        run: |
+          flatpak install -y --noninteractive flathub org.flatpak.Builder
+          git config --global --add safe.directory "$PWD"
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || echo v${{ needs.version.outputs.version }})"
+          packaging/flatpak/flathub-manifest.sh "$tag" > /tmp/io.github.stancel.PushCenter.yml
+          cp packaging/flatpak/cargo-sources.json /tmp/
+          echo "== manifest (Flathub copy, $tag)"
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest /tmp/io.github.stancel.PushCenter.yml || true
+          echo "== repo"
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo /tmp/repo || true
       - uses: actions/upload-artifact@v4
         with:
           name: flatpak
