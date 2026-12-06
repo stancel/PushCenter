@@ -95,6 +95,38 @@ jobs:
           path: dist/*.rpm
           if-no-files-found: error
 
+  flatpak:
+    name: Flatpak bundle (any Linux)
+    needs: version
+    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        working-directory: packaging/flatpak
+        run: |
+          flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+            --state-dir=/tmp/state --repo=/tmp/repo /tmp/app io.github.stancel.PushCenter.yml
+      - name: Bundle
+        run: |
+          mkdir -p dist
+          flatpak build-bundle /tmp/repo \
+            dist/PushCenter-${{ needs.version.outputs.version }}-x86_64.flatpak \
+            io.github.stancel.PushCenter \
+            --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
+      - name: Install and smoke-test the bundle
+        run: |
+          flatpak install -y --noninteractive --bundle dist/*.flatpak
+          flatpak run io.github.stancel.PushCenter --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: dist/*.flatpak
+          if-no-files-found: error
+
   windows:
     name: Windows installer (experimental)
     needs: version
@@ -173,7 +205,7 @@ jobs:
 
   release:
     name: Draft GitHub release
-    needs: [version, deb, rpm, windows, macos]
+    needs: [version, deb, rpm, flatpak, windows, macos]
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.deb.result == 'success' && needs.rpm.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
@@ -198,6 +230,7 @@ jobs:
           |---|---|
           | `pushcenter_*_amd64.deb` | Ubuntu 24.04+, Debian 13+ — `sudo apt install ./pushcenter_*.deb` |
           | `pushcenter-*.x86_64.rpm` | Fedora 42+ — `sudo dnf install ./pushcenter-*.rpm` |
+          | `PushCenter-*-x86_64.flatpak` | Any Linux with Flatpak, including older releases — `flatpak install ./PushCenter-*.flatpak` |
           | `PushCenter-*-windows-x64-setup.exe` | Windows 10/11 — **experimental, untested, unsigned** (if present) |
           | `PushCenter-*-macos-arm64.dmg` | macOS 13+ on Apple silicon — **experimental, untested, not notarized**; first launch: right-click > Open (if present) |
 

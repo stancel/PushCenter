@@ -146,6 +146,11 @@ Download a package from the `Releases page
        ``sudo apt install ./pushcenter_*_amd64.deb``
    * - ``pushcenter-<version>-1.x86_64.rpm``
      - Fedora 42 or newer: ``sudo dnf install ./pushcenter-*.rpm``
+   * - ``PushCenter-<version>-x86_64.flatpak``
+     - Any Linux with Flatpak, including releases too old for the
+       ``.deb`` (Ubuntu 22.04, Debian 12):
+       ``flatpak install ./PushCenter-*.flatpak``. Flathub listing to
+       follow.
    * - ``PushCenter-<version>-windows-x64-setup.exe``
      - Windows 10/11. **Experimental and untested**; unsigned, so
        SmartScreen will warn. Portable ``.zip`` also provided.
@@ -155,8 +160,11 @@ Download a package from the `Releases page
        right-click > Open.
 
 Older Linux releases (Ubuntu 22.04, Debian 12) ship GTK and libadwaita
-versions that are too old; build from source there only if you can
-install GTK 4.14 and libadwaita 1.5 or newer.
+versions that are too old for the ``.deb``; use the Flatpak there, which
+brings its own.
+
+The Flatpak keeps its own sign-in, history and settings, separate from
+the ``.deb``/``.rpm`` install, so you sign in once more inside it.
 
 The Windows and macOS builds have no panel/menu-bar icon yet and store
 the sign-in in Windows Credential Manager / the macOS Keychain. Reports
@@ -232,7 +240,8 @@ GitHub Actions (``.github/workflows/``):
 - **CI** (every push and pull request): ``cargo fmt``, ``clippy``,
   tests, and ``rstcheck`` on the docs.
 - **Packages** (tag ``vX.Y.Z``, or *Run workflow* in the Actions tab):
-  builds the ``.deb`` on Ubuntu 24.04 and the ``.rpm`` in a Fedora 42
+  builds the ``.deb`` on Ubuntu 24.04, the ``.rpm`` in a Fedora 42
+  container and the ``.flatpak`` in Flathub's GNOME 51 builder
   container, installs each and runs it; builds the Windows installer
   (MSYS2 + Inno Setup) and the macOS ``.dmg`` as experimental jobs that
   never block a release. A tag creates a **draft** release with all
@@ -242,6 +251,16 @@ To release: set ``version`` in the top-level ``Cargo.toml``, update
 ``CHANGELOG.rst`` and the release entry in
 ``crates/pushcenter/data/io.github.stancel.PushCenter.metainfo.xml``,
 commit, then ``git tag vX.Y.Z && git push origin vX.Y.Z``.
+
+Flatpak and Flathub:
+
+- ``packaging/flatpak/io.github.stancel.PushCenter.yml`` builds the
+  current checkout (GNOME 51 runtime, offline Cargo build).
+- ``packaging/flatpak/cargo-sources.json`` lists every crate for the
+  offline build. Regenerate it with ``packaging/flatpak/cargo-sources.py``
+  whenever ``Cargo.lock`` changes; CI fails if it is stale.
+- ``packaging/flatpak/flathub-manifest.sh vX.Y.Z`` prints the Flathub
+  copy of the manifest, pinned to that release tag and commit.
 
 Local package builds use the same scripts as CI:
 
@@ -282,6 +301,8 @@ File Structure
    │   ├── scripts/            # render-icons, build-deb, build-rpm, make-ico
    │   ├── windows/            # bundle.sh, pushcenter.iss (Inno Setup)
    │   ├── macos/              # bundle.sh (.app + .dmg)
+   │   ├── flatpak/            # manifest, cargo-sources.{py,json},
+   │   │                       #   flathub-manifest.sh
    │   └── systemd/pushcenter.service
    ├── docs/
    │   ├── architecture.rst

@@ -9,6 +9,23 @@ Changelog
 2026-12-05
 ======================================================================
 
+.. _pushcenter-changelog-2026-12-05-flatpak:
+
+Flatpak
+----------------------------------------------------------------------
+
+- ``packaging/flatpak/``: manifest on the GNOME 51 runtime with an
+  offline Cargo build; ``cargo-sources.py`` (standard library) writes
+  ``cargo-sources.json`` from ``Cargo.lock``; ``flathub-manifest.sh``
+  prints the Flathub copy pinned to a release tag and commit
+- Packages workflow builds, installs and runs a ``.flatpak`` bundle in
+  Flathub's builder container and attaches it to releases; CI fails if
+  ``cargo-sources.json`` is out of date with ``Cargo.lock``
+- Sandbox support in the app: panel icon registers without a bus name
+  under Flatpak; Start at Login uses the Background portal there
+- Metainfo: source link, brand colours, input and display
+  requirements, release description
+
 .. _pushcenter-changelog-2026-12-05-website:
 
 Website

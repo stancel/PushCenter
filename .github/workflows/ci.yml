@@ -33,6 +33,11 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+      - name: Flatpak crate list matches Cargo.lock
+        run: |
+          python3 packaging/flatpak/cargo-sources.py
+          git diff --exit-code packaging/flatpak/cargo-sources.json \
+            || { echo "::error::run packaging/flatpak/cargo-sources.py and commit the result"; exit 1; }
 
   docs:
     name: rstcheck

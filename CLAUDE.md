@@ -40,6 +40,14 @@ Artifacts produced:
   Google needs Brad's Search Console (URL-prefix property
   `https://stancel.github.io/PushCenter/`, HTML-tag verification in
   `site/index.html`, then submit `sitemap.xml`).
+- Flatpak: `packaging/flatpak/` (GNOME 51, offline cargo build). After any
+  `Cargo.lock` change run `packaging/flatpak/cargo-sources.py` (our own
+  stdlib script; the upstream flatpak-cargo-generator is NOT used) and commit
+  `cargo-sources.json` — CI checks it. Flathub manifest:
+  `packaging/flatpak/flathub-manifest.sh vX.Y.Z`. Local Flatpak builds are
+  impractical here (Flathub downloads ~250 KB/s); rely on the CI `flatpak`
+  job. Under Flatpak the app uses the Background portal for Start at Login
+  and registers the tray without a bus name (`config::in_flatpak()`).
 - Icon sources in `images/` (Brad's artwork). The app icon is
   `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
   `images/PushCenter-icon.svg`; PNGs are rendered at build time.

@@ -1,0 +1,62 @@
+# Flatpak manifest for PushCenter – Desktop Push Notifications.
+#
+# This copy builds the current checkout (local and CI builds). The Flathub
+# copy is generated from it, pinned to a release tag, by
+# packaging/flatpak/flathub-manifest.sh.
+#
+# Build (with flatpak-builder and the GNOME 51 SDK installed, or in the
+# ghcr.io/flathub-infra/flatpak-github-actions:gnome-51 container):
+#   flatpak-builder --install-deps-from=flathub --force-clean \
+#     --repo=repo build-dir packaging/flatpak/io.github.stancel.PushCenter.yml
+
+id: io.github.stancel.PushCenter
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: pushcenter
+
+finish-args:
+  # Pushover's HTTPS API and WebSocket.
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Panel icon (StatusNotifierItem, e.g. GNOME's AppIndicator extension).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Notifications, the keyring and Start at Login all go through portals,
+  # which need no extra permissions.
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/pushcenter/cargo
+    CARGO_TARGET_DIR: /run/build/pushcenter/target
+    CARGO_NET_OFFLINE: 'true'
+
+modules:
+  - name: pushcenter
+    buildsystem: simple
+    build-commands:
+      - cargo --offline build --release --locked -p pushcenter
+      - install -Dm755 "$CARGO_TARGET_DIR/release/pushcenter" -t /app/bin/
+      - install -Dm644 crates/pushcenter/data/io.github.stancel.PushCenter.desktop
+        -t /app/share/applications/
+      - install -Dm644 crates/pushcenter/data/io.github.stancel.PushCenter.metainfo.xml
+        -t /app/share/metainfo/
+      - install -Dm644 crates/pushcenter/data/io.github.stancel.PushCenter.svg
+        -t /app/share/icons/hicolor/scalable/apps/
+    sources:
+      # SOURCE-BEGIN (replaced by flathub-manifest.sh)
+      - type: dir
+        path: ../..
+        skip:
+          - .cargo
+          - .git
+          - _site
+          - dist
+          - target
+      # SOURCE-END
+      - cargo-sources.json

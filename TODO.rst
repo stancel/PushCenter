@@ -82,7 +82,10 @@ CI and package workflows built 2026-12-05. Remaining:
   start at sign-in); notification-area icon; code signing
 - macOS: verify on a real Mac; menu-bar icon; Developer ID signing and
   notarization (needs an Apple Developer account); Intel build
-- Flatpak (Flathub) and an AUR package
+- Flathub submission (manifest ready in ``packaging/flatpak/``): fork
+  ``flathub/flathub``, branch from ``new-pr``, add the output of
+  ``flathub-manifest.sh vX.Y.Z`` and ``cargo-sources.json``, open a PR
+- AUR package
 - Secret-scanning step (gitleaks) on every push and PR
 
 .. _pushcenter-todo-medium-docs:

@@ -435,7 +435,13 @@ impl Ui {
             let rt = self.rt.clone();
             glib::spawn_future_local(async move {
                 use ksni::TrayMethods;
-                match rt.spawn(async move { tray.spawn().await }).await {
+                // A Flatpak sandbox may not own the per-process D-Bus name
+                // a StatusNotifierItem normally registers.
+                let sandboxed = config::in_flatpak();
+                let spawned = rt
+                    .spawn(async move { tray.disable_dbus_name(sandboxed).spawn().await })
+                    .await;
+                match spawned {
                     Ok(Ok(handle)) => {
                         if let Some(ui) = weak.upgrade() {
                             *ui.tray.borrow_mut() = Some(handle);
@@ -919,12 +925,18 @@ impl Ui {
             ui.settings.borrow_mut().run_in_background = on;
             ui.settings.borrow().save();
         });
-        self.add_toggle("autostart", config::autostart_enabled(), |ui, on| {
-            if let Err(e) = config::set_autostart(on) {
-                ui.win()
-                    .toast(&format!("Could not change Start at Login: {e}"));
-            }
-        });
+        self.add_toggle(
+            "autostart",
+            config::autostart_enabled(&settings),
+            |ui, on| {
+                ui.settings.borrow_mut().autostart = on;
+                ui.settings.borrow().save();
+                if let Err(e) = config::set_autostart(on) {
+                    ui.win()
+                        .toast(&format!("Could not change Start at Login: {e}"));
+                }
+            },
+        );
         // Start at Login writes an XDG autostart entry: Linux only for now.
         if !cfg!(target_os = "linux")
             && let Some(a) = self.app.lookup_action("autostart")

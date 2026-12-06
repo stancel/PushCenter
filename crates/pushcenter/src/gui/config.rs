@@ -14,6 +14,9 @@ pub struct Settings {
     pub do_not_disturb: bool,
     /// Closing the window keeps PushCenter running in the background.
     pub run_in_background: bool,
+    /// Start at Login, as last requested. Only consulted under Flatpak,
+    /// where the Background portal cannot be asked for the current state.
+    pub autostart: bool,
 }
 
 impl Default for Settings {
@@ -21,6 +24,7 @@ impl Default for Settings {
         Self {
             do_not_disturb: false,
             run_in_background: true,
+            autostart: false,
         }
     }
 }
@@ -59,13 +63,67 @@ fn autostart_path() -> Option<PathBuf> {
     })
 }
 
-pub fn autostart_enabled() -> bool {
-    autostart_path().is_some_and(|p| p.is_file())
+/// Running inside a Flatpak sandbox.
+pub fn in_flatpak() -> bool {
+    std::path::Path::new("/.flatpak-info").exists()
+}
+
+pub fn autostart_enabled(settings: &Settings) -> bool {
+    if in_flatpak() {
+        settings.autostart
+    } else {
+        autostart_path().is_some_and(|p| p.is_file())
+    }
+}
+
+/// Under Flatpak, ask the Background portal to (not) start PushCenter at
+/// login. The desktop may show a one-time permission prompt; the answer
+/// arrives asynchronously and is only logged.
+fn request_background(autostart: bool) {
+    use gtk::gio;
+    use gtk::glib::{self, prelude::ToVariant};
+    let bus = match gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>) {
+        Ok(bus) => bus,
+        Err(e) => {
+            tracing::warn!("no session bus for the Background portal: {e}");
+            return;
+        }
+    };
+    let options = glib::VariantDict::new(None);
+    options.insert("reason", "Receive notifications while the window is closed");
+    options.insert("autostart", autostart);
+    options.insert(
+        "commandline",
+        vec!["pushcenter".to_string(), "--hidden".to_string()],
+    );
+    options.insert("dbus-activatable", false);
+    let params = glib::Variant::tuple_from_iter(["".to_variant(), options.end()]);
+    bus.call(
+        Some("org.freedesktop.portal.Desktop"),
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Background",
+        "RequestBackground",
+        Some(&params),
+        None,
+        gio::DBusCallFlags::NONE,
+        -1,
+        None::<&gio::Cancellable>,
+        |result| {
+            if let Err(e) = result {
+                tracing::warn!("Background portal request failed: {e}");
+            }
+        },
+    );
 }
 
 /// Create or remove `~/.config/autostart/<app id>.desktop`, which starts
-/// PushCenter hidden (tray and notifications only) when you log in.
+/// PushCenter hidden (tray and notifications only) when you log in. Under
+/// Flatpak, ask the Background portal instead.
 pub fn set_autostart(enabled: bool) -> std::io::Result<()> {
+    if in_flatpak() {
+        request_background(enabled);
+        return Ok(());
+    }
     let Some(path) = autostart_path() else {
         return Ok(());
     };
