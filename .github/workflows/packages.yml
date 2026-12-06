@@ -112,6 +112,7 @@ jobs:
         # extension and let flatpak-builder use what is installed.
         run: |
           flatpak install -y --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
+          mkdir -p "$GITHUB_WORKSPACE/_flatpak"
           flatpak-builder --disable-rofiles-fuse --force-clean \
             --mirror-screenshots-url=https://dl.flathub.org/media/ \
             --state-dir=/tmp/state --repo="$GITHUB_WORKSPACE/_flatpak/repo" /tmp/app \
