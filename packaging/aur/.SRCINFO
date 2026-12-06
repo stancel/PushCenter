@@ -1,0 +1,25 @@
+pkgbase = pushcenter
+	pkgdesc = Desktop push notifications (unofficial Pushover Open Client)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://stancel.github.io/PushCenter/
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	depends = gtk4
+	depends = libadwaita
+	depends = cairo
+	depends = glib2
+	depends = pango
+	depends = libgcc
+	depends = glibc
+	depends = hicolor-icon-theme
+	optdepends = gnome-keyring: stores the sign-in (or any other Secret Service provider)
+	optdepends = gnome-shell-extension-appindicator: panel icon on GNOME
+	options = !lto
+	options = !debug
+	source = pushcenter-0.1.0.tar.gz::https://github.com/stancel/PushCenter/archive/refs/tags/v0.1.0.tar.gz
+	sha256sums = 0a3dfd9fcf73dc71b3980830532bbbaeeac4d83a7b0ee441f8be8c42b3e8542a
+
+pkgname = pushcenter

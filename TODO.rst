@@ -85,7 +85,9 @@ CI and package workflows built 2026-12-05. Remaining:
 - Flathub submission (manifest ready in ``packaging/flatpak/``): fork
   ``flathub/flathub``, branch from ``new-pr``, add the output of
   ``flathub-manifest.sh vX.Y.Z`` and ``cargo-sources.json``, open a PR
-- AUR package
+- AUR: create the ``pushcenter`` package from ``packaging/aur/`` (needs
+  Brad's AUR account and SSH key); bump ``pkgver``/``sha256sums`` and
+  ``.SRCINFO`` on each release
 - Secret-scanning step (gitleaks) on every push and PR
 
 .. _pushcenter-todo-medium-docs:

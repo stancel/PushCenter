@@ -48,6 +48,10 @@ Artifacts produced:
   impractical here (Flathub downloads ~250 KB/s); rely on the CI `flatpak`
   job. Under Flatpak the app uses the Background portal for Start at Login
   and registers the tray without a bus name (`config::in_flatpak()`).
+- AUR: `packaging/aur/PKGBUILD` (+ `.SRCINFO` from `makepkg --printsrcinfo`).
+  Test in `archlinux:latest` as a non-root user; set a fast mirrorlist first
+  (default geo mirror can crawl at ~150 KB/s from here). Keep
+  `options=('!lto' '!debug')`: makepkg C LTO breaks the aws-lc link.
 - Icon sources in `images/` (Brad's artwork). The app icon is
   `crates/pushcenter/data/io.github.stancel.PushCenter.svg`, a copy of
   `images/PushCenter-icon.svg`; PNGs are rendered at build time.

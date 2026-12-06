@@ -25,6 +25,13 @@ Flatpak
   under Flatpak; Start at Login uses the Background portal there
 - Metainfo: source link, brand colours, input and display
   requirements, release description
+- AUR: ``packaging/aur/PKGBUILD`` and ``.SRCINFO`` build ``pushcenter``
+  from the release source; tested in a clean Arch container (build,
+  tests, ``namcap``, install, run). ``!lto`` (makepkg's C LTO breaks the
+  aws-lc link) and ``!debug`` (binary is already stripped)
+- Flathub linter runs in CI: manifest clean; the repo's only findings
+  are the screenshot/icon mirroring Flathub's build service performs
+- ``images/PushCenter-logo2.svg``: logo variant for dark backgrounds
 
 .. _pushcenter-changelog-2026-12-05-website:
 

@@ -146,6 +146,9 @@ Download a package from the `Releases page
        ``sudo apt install ./pushcenter_*_amd64.deb``
    * - ``pushcenter-<version>-1.x86_64.rpm``
      - Fedora 42 or newer: ``sudo dnf install ./pushcenter-*.rpm``
+   * - AUR package ``pushcenter``
+     - Arch Linux and derivatives: ``yay -S pushcenter`` (or any AUR
+       helper). Listing to follow.
    * - ``PushCenter-<version>-x86_64.flatpak``
      - Any Linux with Flatpak, including releases too old for the
        ``.deb`` (Ubuntu 22.04, Debian 12):
@@ -262,6 +265,11 @@ Flatpak and Flathub:
 - ``packaging/flatpak/flathub-manifest.sh vX.Y.Z`` prints the Flathub
   copy of the manifest, pinned to that release tag and commit.
 
+Arch Linux (AUR): ``packaging/aur/PKGBUILD`` builds ``pushcenter`` from
+the release source; ``packaging/aur/.SRCINFO`` is generated from it with
+``makepkg --printsrcinfo``. On each release, update ``pkgver`` and
+``sha256sums`` there and push both files to the AUR repository.
+
 Local package builds use the same scripts as CI:
 
 .. code-block:: bash
@@ -303,6 +311,7 @@ File Structure
    │   ├── macos/              # bundle.sh (.app + .dmg)
    │   ├── flatpak/            # manifest, cargo-sources.{py,json},
    │   │                       #   flathub-manifest.sh
+   │   ├── aur/                # PKGBUILD, .SRCINFO (Arch Linux)
    │   └── systemd/pushcenter.service
    ├── docs/
    │   ├── architecture.rst
