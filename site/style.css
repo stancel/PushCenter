@@ -612,7 +612,12 @@ kbd {
   color: var(--ink);
   font-weight: 800;
   font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+
+.byline {
   margin-bottom: 1.2rem;
+  color: var(--ink);
 }
 
 .brand-line img {
